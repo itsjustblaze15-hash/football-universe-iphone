@@ -11899,6 +11899,26 @@ button.fus-club-calendar-day[aria-pressed="true"] {
   }
 }
 </style>
+<style>
+/* Team badge appearance: shared by every team badge, independent of game saves. */
+:root { --fus-team-logo-radius:50%; }
+html[data-team-logo-shape="square"] { --fus-team-logo-radius:0; }
+html .team-logo, html .manager-transfer-club-mark, html .player-calendar-mini-logo {
+  border-radius:var(--fus-team-logo-radius)!important;
+}
+html .controlled-club-logo .team-logo {
+  border-color:#f6c945!important;
+  box-shadow:0 0 0 3px #f6c945,0 0 22px rgba(246,201,69,.72)!important;
+}
+#fusAppearanceDialog { width:min(440px,calc(100vw - 28px)); }
+#fusAppearanceDialog select { width:100%; min-height:44px; }
+.fus-shape-preview { display:flex;gap:22px;align-items:center;padding:18px 5px 24px; }
+</style>
+<style id="fus-champion-frame-shape">
+html[data-team-logo-shape] body .competition-row .competition-champion-chip {
+  border-radius:var(--fus-team-logo-radius,50%)!important;
+}
+</style>
 </head>
 <body>
   <div id="toast" class="toast hidden" aria-live="polite"></div>
@@ -11914,7 +11934,7 @@ button.fus-club-calendar-day[aria-pressed="true"] {
               <h1>Football Universe Simulator</h1>
               <p class="muted">Create a career world, build its clubs, and shape football history.</p>
 
-              <div class="main-menu-actions">
+              <div class="main-menu-actions"><button type="button" class="btn secondary small" data-fus-settings>Settings</button>
                 <button type="button" class="btn primary-hero" id="enterClubCareerBtn">Create New World</button>
                 <button type="button" class="btn secondary" id="importCareerMainBtn">Import Career</button>
                 <button type="button" class="btn secondary" id="scenarioModeBtn">🎯 Scenario Mode</button>
@@ -12027,7 +12047,7 @@ button.fus-club-calendar-day[aria-pressed="true"] {
     <section id="appScreen" class="hidden">
       <div class="topbar">
         <div class="brand">
-          <button class="btn secondary small" id="backToWorldsBtn">← Saves</button>
+          <button type="button" class="btn secondary small" data-fus-settings>Settings</button><button class="btn secondary small" id="backToWorldsBtn">← Saves</button>
           <img id="fusHeaderLogo" class="fus-logo fus-header-logo hidden" alt="FUS logo">
           <h1 id="worldTitle" style="margin-top:10px"></h1>
           <p id="saveStatus">V61.8</p>
@@ -14235,13 +14255,13 @@ button.fus-club-calendar-day[aria-pressed="true"] {
     }
 
     function teamLogo(team) {
-      if (!team) return `<div class="logo-stack"><div class="world-cup-star-row"></div><div class="logo">?</div></div>`;
+      if (!team) return `<div class="logo-stack"><div class="world-cup-star-row"></div><div class="logo team-logo">?</div></div>`;
       const wins = permanentWorldCupWinCount(team);
       const stars = worldCupStars(team);
       const logoData = teamResolvedLogoData(team);
       const logo = logoData
-        ? `<div class="logo"><img src="${logoData}" alt="${escapeHtml(team.name)} logo"></div>`
-        : `<div class="logo" style="background:${team.color}">${escapeHtml(initials(team.name))}</div>`;
+        ? `<div class="logo team-logo"><img src="${logoData}" alt="${escapeHtml(team.name)} logo"></div>`
+        : `<div class="logo team-logo" style="background:${team.color}">${escapeHtml(initials(team.name))}</div>`;
       const controlled = currentGameMode === "club-career" && team.id === currentCareerSave()?.controlledTeamId;
       return `<div class="logo-stack ${controlled ? "controlled-club-logo" : ""}"><div class="world-cup-star-row" title="${wins} World Cup wins" aria-label="${wins} World Cup wins">${stars}</div>${logo}${controlled ? `<span class="your-club-badge">YOUR CLUB</span>` : ""}</div>`;
     }
@@ -14694,11 +14714,11 @@ button.fus-club-calendar-day[aria-pressed="true"] {
     }
 
     function teamLogoForSave(team){
-      if(!team)return `<div class="logo">?</div>`;
+      if(!team)return `<div class="logo team-logo">?</div>`;
       const logoData=teamResolvedLogoData(team);
       return logoData
-        ?`<div class="logo"><img src="${logoData}" alt=""></div>`
-        :`<div class="logo" style="background:${team.color}">${escapeHtml(team.shortName||initials(team.name))}</div>`;
+        ?`<div class="logo team-logo"><img src="${logoData}" alt=""></div>`
+        :`<div class="logo team-logo" style="background:${team.color}">${escapeHtml(team.shortName||initials(team.name))}</div>`;
     }
     function renameCareer(id){const career=data.careerSaves.find(c=>c.id===id);if(!career)return;const name=prompt("Rename career save:",career.name);if(!name?.trim())return;career.name=name.trim().slice(0,45);saveData("Career renamed");renderCareerSaveList()}
     function deleteCareer(id){const career=data.careerSaves.find(c=>c.id===id);if(!career)return;askDeleteConfirmation("Delete Career?",`${career.name} and its independent career history will be permanently deleted. Universe Mode will not be affected.`,()=>{data.careerSaves=data.careerSaves.filter(c=>c.id!==id);saveData("Career deleted");renderCareerSaveList()})}
@@ -22454,7 +22474,7 @@ function managerGeneratePlayer(teamStrength,position,index,teamId){
       const details=`
         ${managerPlayerPhoto(p)?`<div class="manager-signing-player-photo">${managerPlayerFaceHtml(p,"transfer")}</div>`:""}
         <div class="manager-signing-club">
-          ${seller?teamLogoForSave(seller):`<div class="logo">FA</div>`}
+          ${seller?teamLogoForSave(seller):`<div class="logo team-logo">FA</div>`}
           <span class="manager-signing-arrow">→</span>
           ${teamLogoForSave(buyer)}
         </div>
@@ -36507,7 +36527,7 @@ function renderWorldCupQualification() {
                   <article class="card four-crown-card">
                     <div class="four-crown-rank">${index + 1}</div>
                     <div class="four-crown-club">
-                      ${team ? teamLogo(team) : `<div class="logo">?</div>`}
+                      ${team ? teamLogo(team) : `<div class="logo team-logo">?</div>`}
                       <div>
                         <div class="four-crown-team-name">${escapeHtml(team?.name || "Unknown Club")}</div>
                         <div class="muted">Season ${record.season}</div>
@@ -37690,5 +37710,36 @@ function renderWorldCupQualification() {
 
     setupPhoneUpdate();
   </script>
+
+<dialog id="fusAppearanceDialog" aria-labelledby="fusAppearanceTitle">
+  <div class="archive-header"><h2 id="fusAppearanceTitle">Settings</h2><button type="button" class="btn secondary small" id="fusAppearanceClose">Close</button></div>
+  <div class="form-group"><label for="fusTeamLogoShape">Team logo shape</label>
+    <select id="fusTeamLogoShape"><option value="circle">Circle</option><option value="square">Square</option></select>
+  </div>
+  <p class="muted">Applies to team logos everywhere. Your club keeps its yellow outline.</p>
+  <div class="fus-shape-preview" aria-label="Team logo preview"><div class="logo team-logo">FC</div><div class="logo-stack controlled-club-logo"><div class="logo team-logo">MY</div><span class="your-club-badge">YOUR CLUB</span></div></div>
+  <p class="muted" id="fusAppearanceStatus" role="status" aria-live="polite"></p>
+</dialog>
+<script>
+(() => {
+  const key = 'fus-team-logo-shape-v1';
+  const root = document.documentElement;
+  const select = document.getElementById('fusTeamLogoShape');
+  const dialog = document.getElementById('fusAppearanceDialog');
+  let shape = 'circle';
+  try { if (localStorage.getItem(key) === 'square') shape = 'square'; } catch (_) {}
+  const apply = value => { shape = value === 'square' ? 'square' : 'circle'; root.dataset.teamLogoShape = shape; select.value = shape; };
+  apply(shape);
+  select.addEventListener('change', () => {
+    apply(select.value);
+    try { localStorage.setItem(key, shape); document.getElementById('fusAppearanceStatus').textContent = 'Saved on this device.'; }
+    catch (_) { document.getElementById('fusAppearanceStatus').textContent = 'Applied for this session. Device storage is unavailable.'; }
+  });
+  document.getElementById('fusAppearanceClose').addEventListener('click', () => dialog.close());
+  document.querySelectorAll('[data-fus-settings]').forEach(button => button.addEventListener('click', () => { select.value = shape; dialog.showModal(); }));
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) apply(event.newValue); });
+})();
+</script>
+
 </body>
 </html>
