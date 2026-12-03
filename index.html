@@ -36375,6 +36375,62 @@ function renderWorldCupQualification() {
       $("favoriteNewsBackBtn")?.addEventListener("click",()=>switchTab("news"));
     }
 
+    function renderTrophyChart(world, panel) {
+      const series = new Map();
+      const counts = new Map(world.teams.map(t => [t.id, new Map()]));
+      const categoryOf = h => {
+        const name = String(h.competitionName || '').toLowerCase();
+        return name.includes('world cup') ? 'world-cup' : name.includes('champions') ? 'champions-league' : name.includes('europa') ? 'europa-league' : name.includes('super league') ? 'super-league' : /cup|knockout|tournament/.test(name) ? 'cup' : 'league';
+      };
+      function addSeries(id, comp) {
+        if (!series.has(id)) series.set(id, {id, name:comp.name || 'Competition', category:comp.category, color:competitionColorTokens(comp).color});
+        return id;
+      }
+      world.competitions.forEach(c => addSeries(String(c.id), c));
+      (world.history || []).forEach(h => {
+        if (!counts.has(h.championId)) return;
+        const comp = world.competitions.find(c => c.id === h.competitionId);
+        const category = comp?.category || categoryOf(h);
+        const id = addSeries(String(comp?.id || h.competitionId || 'history:' + h.competitionName), comp || {name:h.competitionName, category, primaryColor:h.primaryColor});
+        const row = counts.get(h.championId);
+        row.set(id, (row.get(id) || 0) + 1);
+      });
+      // Some old saves retain World Cup wins after their history was removed.
+      world.teams.forEach(t => {
+        const row = counts.get(t.id);
+        const ids = [...series.values()].filter(s => s.category === 'world-cup').map(s => s.id);
+        const recorded = ids.reduce((sum,id) => sum + (row.get(id) || 0), 0);
+        const missing = Math.max(0, permanentWorldCupWinCount(t) - recorded);
+        if (missing) {
+          const id = ids[0] || addSeries('permanent-world-cup', {name:'World Cup', category:'world-cup'});
+          row.set(id, (row.get(id) || 0) + missing);
+        }
+      });
+      const selected = new Set(series.keys());
+      panel.innerHTML = `<div class="card"><h2>📊 Chart</h2><p class="muted">Trophies by team. Each color matches its competition. Tap a color segment for details. Scroll sideways to see every team.</p><div class="toolbar" style="margin-bottom:12px"><button class="btn secondary small" data-chart-all>All competitions</button><button class="btn secondary small" data-chart-none>Clear all</button></div><div data-chart-filters style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px">${[...series.values()].map((s,i) => `<label style="display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #8885;border-radius:9px;cursor:pointer"><input type="checkbox" data-chart-series="${i}" checked><span style="width:12px;height:12px;background:${s.color};border-radius:3px"></span>${escapeHtml(s.name)}</label>`).join('')}</div><div data-chart-body aria-live="polite"></div><p data-chart-detail class="muted" style="min-height:24px"></p></div>`;
+      const entries = [...series.values()];
+      function draw() {
+        const rows = world.teams.map(team => ({team, total:[...selected].reduce((sum,id) => sum + (counts.get(team.id).get(id) || 0), 0)})).sort((a,b) => b.total-a.total || a.team.name.localeCompare(b.team.name));
+        const max = Math.max(1, ...rows.map(r => r.total));
+        const height = 300;
+        const ticks = [...new Set([0, ...Array.from({length:4},(_,i) => Math.round(max*(i+1)/4))])];
+        panel.querySelector('[data-chart-body]').innerHTML = `${!selected.size ? '<p class="muted">Select a competition to show its trophies.</p>' : ''}<div style="display:flex"><div style="flex:0 0 40px;height:${height}px;position:relative">${ticks.map(n => `<span style="position:absolute;right:6px;bottom:${n/max*100}%;transform:translateY(50%);font-size:12px">${n}</span>`).join('')}</div><div style="overflow-x:auto;flex:1;min-width:0;padding-top:28px;margin-top:-28px"><div style="display:flex;gap:12px;width:max-content;min-width:100%;position:relative;padding:0 10px">${ticks.map(n => `<div aria-hidden="true" style="position:absolute;left:0;right:0;top:${height-n/max*height}px;border-top:1px solid #8884"></div>`).join('')}${rows.map((r,i) => `<div style="width:76px;flex:0 0 76px;position:relative"><div style="height:${height}px;display:flex;align-items:center;justify-content:flex-end;flex-direction:column"><strong style="font-size:13px;position:absolute;bottom:${92+r.total/max*height}px">${r.total}</strong><div style="width:48px;display:flex;flex-direction:column-reverse">${entries.filter(s => selected.has(s.id) && counts.get(r.team.id).get(s.id)).map(s => { const n=counts.get(r.team.id).get(s.id);return `<button type="button" data-chart-team="${i}" data-chart-comp="${entries.indexOf(s)}" aria-label="${escapeHtml(r.team.name + ': ' + s.name + ', ' + n + ' trophies')}" title="${escapeHtml(s.name + ': ' + n)}" style="display:block;flex:none;border:0;padding:0;border-radius:0;width:100%;height:${n/max*height}px;background:${s.color};cursor:pointer"></button>`; }).join('')}</div></div><div style="height:88px;display:flex;align-items:center;flex-direction:column;gap:5px;padding-top:10px;font-size:11px;text-align:center;overflow:hidden">${teamLogo(r.team)}<span>${escapeHtml(r.team.name)}</span></div></div>`).join('')}</div></div></div>${!rows.length ? '<p class="muted">No teams yet.</p>' : ''}`;
+        panel.querySelector('[data-chart-detail]').textContent = '';
+        panel.querySelectorAll('[data-chart-team]').forEach(b => b.onclick = () => {
+          const row = rows[Number(b.dataset.chartTeam)], s = entries[Number(b.dataset.chartComp)];
+          panel.querySelector('[data-chart-detail]').textContent = `${row.team.name} · ${s.name}: ${counts.get(row.team.id).get(s.id)} · Selected total: ${row.total}`;
+        });
+      }
+      panel.querySelectorAll('[data-chart-series]').forEach(input => input.onchange = () => {
+        const id = entries[Number(input.dataset.chartSeries)].id;
+        input.checked ? selected.add(id) : selected.delete(id); draw();
+      });
+      function selectAll(on) { selected.clear(); if(on) entries.forEach(s => selected.add(s.id)); panel.querySelectorAll('[data-chart-series]').forEach(input => input.checked=on); draw(); }
+      panel.querySelector('[data-chart-all]').onclick = () => selectAll(true);
+      panel.querySelector('[data-chart-none]').onclick = () => selectAll(false);
+      draw();
+    }
+
     function renderRecords() {
       const world = currentWorld();
       const trophyCounts = {};
@@ -36405,6 +36461,7 @@ function renderWorldCupQualification() {
       const categories = [
         {key:"all", label:"🏆 Most Trophies"},
         {key:"four-crown", label:"👑 Four Crown"},
+        {key:"chart", label:"📊 Chart"},
         {key:"champions-league", label:"⭐ Champions League"},
         {key:"europa-league", label:"🟠 Europa League"},
         {key:"super-league", label:"🏆 Super League"},
@@ -36496,6 +36553,8 @@ function renderWorldCupQualification() {
 
       function drawRecordCategory(key) {
         document.querySelectorAll("[data-record]").forEach(b => b.classList.toggle("active", b.dataset.record === key));
+
+        if (key === "chart") { renderTrophyChart(world, $("recordCategoryContent")); return; }
 
         if (key === "four-crown") {
           $("recordCategoryContent").innerHTML = `
@@ -37624,7 +37683,7 @@ function renderWorldCupQualification() {
     bootFootballUniverse();
 
     function setupPhoneUpdate() {
-      const build = "540fbdd5f8d1eb84";
+      const build = "80bb693baba99f48";
       const button = $("fusCheckUpdate");
       const status = $("fusUpdateStatus");
       const newest = "You’re on the newest version.";
