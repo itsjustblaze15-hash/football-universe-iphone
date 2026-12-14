@@ -11966,6 +11966,304 @@ html[data-team-logo-shape] body .competition-row .competition-champion-chip {
     .trophy-chart-club .logo-stack { max-width: 100%; }
     .trophy-chart-club .your-club-badge { display: none; }
   </style>
+<style>
+body.fus-draft-active { overscroll-behavior-x:none; }
+#fusDraft {
+  --fd-ink:#f0f6ff; --fd-muted:#a6b7cb; --fd-line:#284365;
+  --fd-panel:#0c1a2c; --fd-panel-top:#112544; --fd-sky:#7ab8fb;
+  --fd-green:#83eeb1; --fd-red:#ffa1a8;
+  color:var(--fd-ink); width:min(1100px,100%); margin:auto;
+  padding:0 0 max(6px,env(safe-area-inset-bottom));
+  -webkit-user-select:none; user-select:none; touch-action:pan-y;
+}
+#fusDraft *, #fusDraft *::before, #fusDraft *::after { box-sizing:border-box; }
+#fusDraft img { display:block; }
+#fusDraft :is(h1,h2,h3,p) { margin:0; }
+#fusDraft h1 { color:var(--fd-ink); font-size:clamp(26px,6vw,43px); line-height:1.05; }
+#fusDraft h2 { color:var(--fd-ink); font-size:clamp(16px,3.8vw,20px); line-height:1.15; }
+#fusDraft button { touch-action:manipulation; }
+#fusDraft button:focus-visible, #fusDraft [tabindex]:focus-visible, #fusDraft summary:focus-visible {
+  outline:2px solid var(--fd-sky); outline-offset:2px;
+}
+#fusDraft .btn { min-height:44px; margin:0; justify-content:center; min-width:0; }
+#fusDraft .fd-header {
+  display:grid; grid-template-columns:46px minmax(0,1fr) 46px; align-items:center; gap:12px;
+  padding:max(9px,env(safe-area-inset-top)) 0 11px;
+}
+.fd-header > div { text-align:center; display:grid; gap:1px; }
+.fd-header > div span, .fd-overline {
+  text-transform:uppercase; font-weight:780; letter-spacing:.12em; font-size:10px; color:var(--fd-sky);
+}
+.fd-header > div strong { font-size:clamp(20px,4.8vw,29px); line-height:1.05; }
+#fusDraft .fd-back { width:44px; height:44px; padding:0; font-size:29px; line-height:1; }
+.fd-header > :last-child { justify-self:center; }
+.fd-content { min-width:0; }
+#fusDraft { overflow-x:clip; }
+.fd-enter { animation:fd-in .24s cubic-bezier(.22,.74,.23,1) both; }
+@keyframes fd-in { from { transform:translate3d(0,8px,0); opacity:0; } to { transform:translate3d(0,0,0); opacity:1; } }
+.fd-card {
+  min-width:0; border:1px solid var(--fd-line); border-radius:17px; padding:14px;
+  background:linear-gradient(156deg,var(--fd-panel-top),var(--fd-panel) 52%);
+  box-shadow:0 8px 24px #050b172b;
+}
+.fd-split { display:grid; align-items:start; gap:10px; }
+.fd-section-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.fd-section-head > span { font-size:11px; font-weight:700; color:var(--fd-muted); text-align:right; }
+.fd-crest {
+  width:42px; height:42px; flex:none; display:inline-grid; place-items:center; padding:4px;
+  border-radius:12px; background:color-mix(in srgb,var(--fd-club) 15%,#102239);
+  border:1px solid color-mix(in srgb,var(--fd-club) 58%,#36516d); color:#f7fbff;
+  font-size:11px; font-weight:850; line-height:1;
+}
+.fd-crest img { width:100%; height:100%; object-fit:contain; }
+.fd-crest-tiny { width:25px; height:25px; padding:2px; border-radius:6px; font-size:7px; }
+.fd-face {
+  display:grid; place-items:center; overflow:hidden; object-fit:cover; object-position:center top;
+  width:38px; height:38px; flex:none; border-radius:50%; background:#102338;
+  font-size:11px; font-weight:800; color:#eaf2ff;
+}
+.fd-badge {
+  --fd-medal:#e5a670; --fd-medal-dark:#71402f;
+  width:62px; height:70px; flex:none; display:inline-grid; place-items:center;
+  background:linear-gradient(145deg,#fffdf5 0%,var(--fd-medal) 30%,var(--fd-medal-dark) 78%,var(--fd-medal));
+  clip-path:polygon(50% 1%,94% 17%,89% 72%,78% 86%,50% 99%,22% 86%,11% 72%,6% 17%);
+  color:#fff; font-size:22px; font-weight:1000; text-shadow:0 1px 3px #0008;
+}
+.fd-badge > span {
+  display:grid; place-items:center; width:82%; height:82%;
+  background:linear-gradient(155deg,var(--fd-medal-dark),#102035 118%); clip-path:inherit;
+}
+.fd-badge-small { width:33px; height:37px; font-size:13px; }
+.fd-tier-1 { --fd-medal:#cbd9ed; --fd-medal-dark:#526c89; }
+.fd-tier-2 { --fd-medal:#ffda75; --fd-medal-dark:#a26908; }
+.fd-tier-3 { --fd-medal:#85f5dd; --fd-medal-dark:#24716e; }
+.fd-tier-4 { --fd-medal:#a5dcff; --fd-medal-dark:#2753b2; }
+.fd-tier-5 { --fd-medal:#e7aeff; --fd-medal-dark:#6c2ca9; }
+.fd-tier-6 { --fd-medal:#ffdf8a; --fd-medal-dark:#b23d51; }
+.fd-home-side { display:grid; gap:9px; }
+.fd-division { background:radial-gradient(ellipse at 3% -10%,color-mix(in srgb,var(--fd-identity) 38%,#193452),transparent 75%),linear-gradient(150deg,#152c4d,#0b192d 80%); }
+.fd-division-top, .fd-division-emblem, .fd-identity, .fd-record, .fd-recent { display:flex; align-items:center; gap:10px; }
+.fd-division-top, .fd-record, .fd-recent { justify-content:space-between; }
+.fd-countdown { color:#e0ecff; background:#10243bdc; border-radius:40px; padding:5px 8px; white-space:nowrap; font-size:11px; font-weight:750; font-variant-numeric:tabular-nums; }
+.fd-division-emblem { margin:10px 0 12px; gap:14px; }
+.fd-division-emblem h1 { margin-bottom:4px!important; }
+.fd-division-emblem > div > span, .fd-identity span:not(.fd-crest), .fd-record span, .fd-metrics span, .fd-recent { color:var(--fd-muted); font-size:11px; }
+.fd-metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.fd-metrics > div { display:grid; gap:3px; padding:8px 10px; border:1px solid #47648580; background:#081629a0; border-radius:11px; }
+.fd-metrics b { font-size:21px; line-height:1; font-variant-numeric:tabular-nums; }
+.fd-metrics small { color:var(--fd-muted); font-size:12px; }
+.fd-identity, .fd-record { padding:7px 10px; }
+.fd-identity > div, .fd-record > div { display:grid; gap:2px; flex:1; min-width:0; }
+.fd-identity strong, .fd-record b { font-size:13px; }
+.fd-recent { padding:0 4px; }
+.fd-recent b { color:var(--fd-green); }
+.fd-board { padding-bottom:5px; }
+.fd-board-key { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px; }
+.fd-board-key span { font-size:11px; font-weight:750; text-align:center; padding:5px 2px; border-radius:7px; background:#162e49; color:#bdcde4; }
+.fd-board-key span:first-child { background:#133529; color:var(--fd-green); }
+.fd-board-key span:last-child { background:#38222e; color:var(--fd-red); }
+.fd-ranks {
+  list-style:none; margin:0; padding:0 3px; max-height:clamp(132px,29svh,340px);
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.fd-rank-row { display:grid; grid-template-columns:25px 25px minmax(0,1fr) auto; align-items:center; gap:7px; min-height:36px; padding:3px 7px; border-bottom:1px solid #738aa524; font-size:12px; }
+.fd-rank-row > span:first-child { font-weight:750; color:var(--fd-muted); }
+.fd-zone-up > span:first-child { color:var(--fd-green); }
+.fd-zone-down > span:first-child { color:var(--fd-red); }
+.fd-rank-row b { text-align:right; font-variant-numeric:tabular-nums; }
+.fd-you { background:#2356a657; }
+#fusDraft .fd-find { min-height:44px; margin:2px 0 0 auto; display:flex; font-size:11px; }
+.fd-action {
+  display:flex; justify-content:flex-end; gap:8px; position:sticky; bottom:0; z-index:6;
+  padding:10px 0 max(8px,env(safe-area-inset-bottom)); margin-top:5px;
+  background:linear-gradient(0deg,#081425 62%,#081425e8 85%,transparent);
+}
+#fusDraft .fd-main { min-height:50px; flex:1; font-size:16px; font-weight:850; box-shadow:0 6px 22px #010b1970; }
+.fd-clubs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; max-height:60svh; overflow:auto; padding:3px; }
+#fusDraft .fd-club-item { flex-direction:column; align-items:center; display:flex; gap:6px; font-size:11px; min-height:74px; padding:6px 3px; text-align:center; overflow-wrap:anywhere; }
+#fusDraft .fd-on { border-color:#84bbff; background:linear-gradient(135deg,#1d5083,#173959); color:white; box-shadow:inset 0 0 0 1px #84bbff55; }
+.fd-formations > div:last-child { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+#fusDraft .fd-formations button { padding-inline:3px; font-size:12px; }
+.fd-pick-pitch { padding:10px; }
+#fusDraft .fd-pitch {
+  min-height:0; width:100%; max-width:620px; margin-inline:auto;
+  height:clamp(220px,39svh,460px); aspect-ratio:auto; isolation:isolate;
+}
+#fusDraft .fd-pitch::before, #fusDraft .fd-pitch::after { z-index:-1; }
+#fusDraft .fd-pitch::after { width:18%; height:auto; aspect-ratio:1; }
+.fd-pitch .manager-pitch-lines { z-index:-1; position:absolute; inset:0; pointer-events:none; }
+.fd-slot {
+  position:absolute; display:grid; justify-items:center; align-content:center;
+  left:var(--x); top:var(--y); transform:translate(-50%,-50%);
+  width:clamp(44px,16%,90px); height:45px; z-index:1; color:white;
+  border:0; background:none; padding:0; cursor:inherit;
+}
+button.fd-slot { cursor:pointer; z-index:3; }
+.fd-slot-empty {
+  display:grid; place-items:center; width:31px; height:31px;
+  color:#dcefe4; font-size:9px; font-weight:800;
+  border:1px dashed #bdddc5ba; border-radius:50%; background:#133e35ad;
+}
+.fd-slot-fit .fd-slot-empty {
+  width:38px; height:38px; background:#ead065; color:#352700; border:1px solid #fff5b5;
+  box-shadow:0 0 0 3px #f2d46544,0 0 16px #e9ce7477;
+  animation:fd-fit .7s ease-out both;
+}
+@keyframes fd-fit { from { transform:scale(.74); opacity:.58; } to { transform:scale(1); opacity:1; } }
+.fd-pitch-portrait { position:relative; }
+.fd-pitch-portrait .fd-face { width:clamp(24px,5.7vw,43px); height:clamp(24px,5.7vw,43px); border:1px solid #e3f8efc9; }
+.fd-pitch-portrait b {
+  position:absolute; right:-8px; top:-4px; border-radius:10px; padding:1px 4px; background:#f5cf64;
+  color:#342a10; font-size:9px; line-height:1.1; border:1px solid #fff3ba;
+}
+.fd-pitch-name { font-size:clamp(8px,2.55vw,11px); font-weight:820; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px #001e16; line-height:1.15; }
+.fd-enter .fd-slot-full .fd-pitch-portrait { animation:fd-slot-in .3s cubic-bezier(.19,.82,.35,1.25) both; }
+[data-page="squad"] .fd-slot-full .fd-pitch-portrait, .fd-results .fd-slot-full .fd-pitch-portrait { animation-delay:calc(var(--slot)*33ms); }
+@keyframes fd-slot-in { from { transform:translateY(8px) scale(.8); opacity:0; } to { transform:translateY(0) scale(1); opacity:1; } }
+.fd-squad { padding:12px; }
+.fd-squad-team { display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+.fd-squad-team b { margin-left:auto; color:var(--fd-green); white-space:nowrap; }
+.fd-roster { padding:8px; }
+.fd-roster-head { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+.fd-roster-head > div { flex:1; min-width:0; }
+.fd-roster-head > div span { color:var(--fd-muted); font-size:11px; }
+.fd-roster-head > button { font-size:11px; padding-inline:8px; }
+.fd-filters { display:grid; grid-template-columns:.65fr .65fr 1.15fr 1.15fr 1fr; gap:4px; padding:3px 0 7px; }
+#fusDraft .fd-filters button { padding-inline:2px; font-size:clamp(9px,2.7vw,12px); min-height:44px; }
+.fd-player-list { display:grid; gap:4px; max-height:clamp(128px,26svh,330px); overflow:auto; padding:2px; overscroll-behavior:contain; scrollbar-width:thin; }
+.fd-player, .fd-history-row {
+  display:flex; text-align:left; align-items:center; gap:8px; min-height:46px; width:100%;
+  border:1px solid #29486a; border-radius:9px; color:white; background:#122742; padding:4px 7px;
+  cursor:pointer; font:inherit;
+}
+.fd-player:disabled { opacity:.49; cursor:default; }
+.fd-player-selected, .fd-player:not(:disabled):hover, .fd-history-row:hover { border-color:#87bbff; background:#1b436a; }
+.fd-player > span:nth-child(2), .fd-history-row > span:nth-child(2) { flex:1; display:grid; gap:1px; min-width:0; }
+.fd-player strong, .fd-history-row strong { font-size:12px; }
+.fd-player small, .fd-history-row small { font-size:10px; color:var(--fd-muted); }
+.fd-player > b { flex:none; border-radius:40px; padding:3px 6px; background:#e6bd54; color:#231a07; font-size:11px; }
+.fd-empty { padding:12px; color:var(--fd-muted); }
+.fd-reel-layout { display:grid; }
+.fd-roulette { min-height:clamp(345px,68svh,660px); padding:14px 0; display:grid; align-content:space-between; isolation:isolate; overflow:hidden; background:radial-gradient(ellipse at 50% 51%,#193d61,transparent 63%),#0b1a2c; }
+.fd-reel-top { display:flex; align-items:center; gap:9px; padding:0 14px; }
+.fd-reel-top > div { display:grid; gap:4px; }
+.fd-reel-top span:not(.fd-crest) { color:var(--fd-muted); font-size:11px; }
+.fd-roulette h1, .fd-reel-status { text-align:center; padding:0 10px; }
+.fd-reel-status { min-height:25px; color:var(--fd-sky); font-weight:800; }
+.fd-reel-window { position:relative; width:100%; height:104px; overflow:hidden; }
+.fd-reel-window::before { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(90deg,#0d2032,transparent 23%,transparent 77%,#0d2032); }
+.fd-reel-track { position:absolute; top:4px; left:50%; display:flex; gap:8px; width:max-content; transform:translate3d(calc(-1.5 * var(--fd-reel-width,124px) - 8px),0,0); will-change:transform; }
+.fd-reel-item { width:var(--fd-reel-width,124px); height:70px; flex:none; display:flex; justify-content:center; align-items:center; gap:6px; padding:4px; border-radius:12px; border:1px solid #416187; background:#122844; font-size:11px; font-weight:820; }
+.fd-reel-item .fd-crest { width:33px; height:33px; }
+.fd-reel-item.fd-reel-hit { border-color:#a2eeff; box-shadow:inset 0 0 20px #7fcfff60,0 0 12px #72c5ff65; background:#1a4567; }
+.fd-reel-marker { position:absolute; top:77px; left:50%; transform:translateX(-50%); width:0; height:0; border:8px solid transparent; border-bottom-color:#e0f3ff; filter:drop-shadow(0 0 5px #7fcfffa8); }
+.fd-draw, .fd-match-card { margin-bottom:8px; }
+.fd-draw-crests { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; padding:14px 0; }
+.fd-draw-crests > div { width:74px; display:grid; justify-items:center; gap:6px; text-align:center; font-size:10px; animation:fd-in .38s calc(var(--slot)*105ms) both; }
+.fd-upcoming { display:flex; align-items:center; gap:9px; padding:10px; }
+.fd-upcoming > div { display:grid; gap:2px; }
+.fd-upcoming span:not(.fd-crest) { color:var(--fd-muted); font-size:11px; }
+.fd-standings { padding:10px; }
+.fd-standings table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px; text-align:center; font-variant-numeric:tabular-nums; }
+.fd-standings th, .fd-standings td { padding:5px 1px; border-bottom:1px solid #6e9bc22b; }
+.fd-standings thead { color:var(--fd-muted); }
+.fd-standings th:first-child { text-align:left; width:36%; }
+.fd-standings tbody th { display:flex; align-items:center; gap:4px; width:auto!important; }
+.fd-standings tbody th > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fd-table-place { color:var(--fd-muted); min-width:9px; text-align:center; }
+.fd-table-qualifier { color:var(--fd-green); }
+.fd-standings p { padding-top:8px; font-size:11px; color:var(--fd-muted); }
+.fd-club-long { display:none; }
+.fd-match-card { display:grid; gap:9px; text-align:center; }
+.fd-match-label { justify-self:center; padding:5px 9px; border-radius:30px; color:var(--fd-sky); background:#0a1c31; border:1px solid #36577e; font-weight:850; font-size:11px; text-transform:uppercase; letter-spacing:.07em; }
+.fd-scoreboard { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center; }
+.fd-match-club { display:grid; gap:5px; justify-items:center; text-align:center; min-width:0; font-size:clamp(10px,2.7vw,13px); }
+.fd-match-club .fd-crest { width:clamp(40px,13vw,68px); height:clamp(40px,13vw,68px); }
+.fd-score { display:flex; align-items:center; gap:5px; font-size:clamp(30px,10vw,58px); font-weight:950; line-height:1; font-variant-numeric:tabular-nums; }
+.fd-score i { color:var(--fd-muted); font-size:.55em; font-style:normal; }
+.fd-match-clock { color:#cbcfff; font-variant-numeric:tabular-nums; font-size:13px; font-weight:820; }
+.fd-match-event { min-height:21px; color:#fff2bb; font-size:12px; font-weight:750; }
+.fd-event-rise { display:inline-block; animation:fd-slot-in .23s both; }
+.fd-outcome { display:inline-block; border-radius:8px; background:#233c61; padding:4px 11px; }
+.fd-positive { background:#1c533e; color:var(--fd-green); }
+.fd-negative { background:#53293a; color:var(--fd-red); }
+.fd-goals { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:left; font-size:11px; }
+.fd-goals > div:last-child { text-align:right; }
+.fd-goals b { color:var(--fd-sky); }
+.fd-kicks:empty, .fd-goals:empty { display:none; }
+.fd-kicks { display:grid; gap:4px; justify-items:center; }
+.fd-kicks > div { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.fd-kicks > div > span:not(.fd-crest) { display:grid; place-items:center; width:19px; height:19px; border:1px solid #5e7492; border-radius:50%; font-size:11px; font-weight:850; }
+.fd-kicks .fd-kick-good { background:#1c533e; color:var(--fd-green); }
+.fd-kicks .fd-kick-miss { background:#53293a; color:var(--fd-red); }
+.fd-detail { margin-top:8px; }
+.fd-detail summary, .fd-bracket-all summary { cursor:pointer; color:var(--fd-sky); min-height:37px; padding-top:9px; font-weight:700; font-size:12px; }
+.fd-bracket-tree { display:grid; gap:5px; position:relative; }
+.fd-bracket-step { display:grid; grid-template-columns:29px minmax(0,1fr) auto; align-items:center; gap:6px; min-height:38px; border-radius:9px; padding:4px 6px; color:#bdcce2; font-size:12px; font-weight:800; border:1px solid #46648a58; }
+.fd-bracket-current { border-color:#85bfff; color:white; background:#21548477; animation:fd-slot-in .45s both; }
+.fd-bracket-won .fd-bracket-node { color:var(--fd-green); background:#153c32; border-color:#54cc9a; }
+.fd-bracket-node { border:1px solid #577497; border-radius:50%; width:24px; height:24px; display:grid; place-items:center; }
+.fd-bracket-clubs { display:flex; align-items:center; gap:4px; }
+.fd-other-fixture { display:grid; grid-template-columns:1fr auto 1fr; gap:4px; align-items:center; padding:4px 0; font-size:10px; border-top:1px solid #35547750; }
+.fd-other-fixture > span { display:flex; gap:3px; align-items:center; min-width:0; }
+.fd-bracket-all h3 { font-size:12px; color:var(--fd-sky); padding:6px 0; }
+.fd-result-card, .fd-division-notice { display:grid; justify-items:center; text-align:center; gap:8px; margin-bottom:8px; }
+.fd-result-card > span:not(.fd-overline,.fd-crest) { color:var(--fd-muted); font-size:12px; }
+.fd-champion .fd-result-card, .fd-division-notice { background:radial-gradient(ellipse at 50% 0,#8e6a2c68,transparent 72%),linear-gradient(150deg,#172d4d,#0a192d); }
+.fd-trophy { font-size:58px; filter:drop-shadow(0 0 20px #e2bd54a0); animation:fd-trophy .65s cubic-bezier(.2,.78,.35,1.18) both; }
+@keyframes fd-trophy { from{ transform:translateY(18px) scale(.75) rotate(-8deg); opacity:0; } to{ transform:translateY(0) scale(1); opacity:1; } }
+.fd-reward, .fd-rank-move { align-self:stretch; display:flex; align-items:center; justify-content:space-between; gap:7px; padding:9px; border:1px solid #375b83; border-radius:9px; }
+.fd-reward span, .fd-rank-move span { font-size:12px; }
+.fd-reward b, .fd-reward b span { color:var(--fd-green); font-size:18px; }
+.fd-rank-move strong, .fd-rank-move strong span { font-size:18px; }
+.fd-rank-move small { color:var(--fd-green); }
+.fd-history-row + .fd-history-row { margin-top:6px; }
+.fd-history-row > b { color:var(--fd-green); white-space:nowrap; font-size:11px; }
+.fd-division-notice .fd-division-emblem { animation:fd-trophy .56s both; }
+.fd-division-notice p { color:var(--fd-muted); }
+.fd-error { background:#442534; color:#fff0f1; border:1px solid #d58190; padding:10px; border-radius:10px; }
+
+@media (min-width:690px) {
+  .fd-split { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:14px; }
+  .fd-card { padding:17px; }
+  .fd-roster { padding:12px; }
+  .fd-home { grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); }
+  .fd-ranks { max-height:49svh; }
+  .fd-player-list { max-height:clamp(210px,52svh,490px); }
+  #fusDraft .fd-pitch { height:clamp(310px,58svh,570px); }
+  .fd-clubs { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .fd-action { background:none; }
+  #fusDraft .fd-main { flex:0 1 290px; }
+  .fd-reel-layout { max-width:900px; margin-inline:auto; }
+  .fd-reel-track { --fd-reel-width:154px; }
+  .fd-club-long { display:inline; }
+  .fd-club-short { display:none; }
+  .fd-standings th:first-child { width:40%; }
+  [data-page="squad"] .fd-squad { max-width:650px; margin-inline:auto; }
+}
+@media (max-width:689px) {
+  body.fus-draft-active main.app { width:100%; max-width:none; padding-left:max(8px,env(safe-area-inset-left)); padding-right:max(8px,env(safe-area-inset-right)); }
+  .fd-picking { gap:6px; }
+  .fd-picking .fd-section-head { margin-bottom:5px; }
+  .fd-picking .fd-card { border-radius:12px; }
+  .fd-roulette { min-height:clamp(310px,66svh,620px); }
+}
+@media (max-width:370px), (max-height:720px) and (max-width:689px) {
+  #fusDraft .fd-header { padding-bottom:6px; }
+  .fd-picking .fd-pick-pitch { padding:6px; }
+  #fusDraft .fd-pitch { height:clamp(195px,35svh,290px); }
+  .fd-division-emblem { margin-block:5px; }
+  .fd-rank-row { min-height:32px; }
+  .fd-clubs { gap:4px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #fusDraft * { animation:none!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
+.fd-flight { position:fixed; z-index:22; pointer-events:none; transform-origin:top left; }
+.fd-flight .fd-face { width:100%; height:100%; border:1px solid #defff1; }
+.fd-land { animation:fd-fit .2s both; }
+
+</style>
 </head>
 <body>
   <div id="toast" class="toast hidden" aria-live="polite"></div>
@@ -11988,6 +12286,7 @@ html[data-team-logo-shape] body .competition-row .competition-champion-chip {
                 <button type="button" class="btn secondary" id="scenarioModeBtn">🎯 Scenario Mode</button>
                 <button type="button" class="btn secondary" id="managerModeBtn">💼 Manager Mode</button>
                 <button type="button" class="btn secondary player-mode-entry" id="playerModeBtn">⭐ Player Mode</button>
+                <button type="button" class="btn secondary" id="enterDraftBtn">FUS Draft</button>
               </div>
 
               <div class="fus-phone-update">
@@ -12032,6 +12331,7 @@ html[data-team-logo-shape] body .competition-row .competition-champion-chip {
         </div>
       </div>
     </section>
+    <section id="fusDraft" class="hidden" aria-label="FUS Draft"></section>
     <section id="careerScreen" class="career-startup-shell hidden">
       <div class="career-startup-header">
         <div><div class="startup-kicker">👑 CLUB CAREER</div><h1>Choose how your journey begins</h1></div>
@@ -33512,9 +33812,9 @@ function tickLiveMatch() {
       return values.reduce((a,b)=>a+b,0) / values.length;
     }
 
-    function poisson(lambda) {
+    function poisson(lambda, random = Math.random) {
       let L = Math.exp(-lambda), k = 0, p = 1;
-      do { k++; p *= Math.random(); } while (p > L);
+      do { k++; p *= random(); } while (p > L);
       return k - 1;
     }
 
@@ -37900,7 +38200,7 @@ function renderWorldCupQualification() {
     bootFootballUniverse();
 
     function setupPhoneUpdate() {
-      const build = "f361712fb1883ad7";
+      const build = "ab5d4203f2c4c816";
       const button = $("fusCheckUpdate");
       const status = $("fusUpdateStatus");
       const newest = "You’re on the newest version.";
@@ -38017,5 +38317,1096 @@ function renderWorldCupQualification() {
 })();
 </script>
 
+<script>
+(() => {
+  'use strict';
+  const KEY = 'fus.draft.v1';
+  const WEEK = 7 * 24 * 3600 * 1000;
+  const TIERS = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master'];
+  const DIVISIONS = TIERS.flatMap(tier => ['III', 'II', 'I'].map(level => tier + ' ' + level)).concat('Legendary');
+  const FORMS = ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '3-4-3', '4-1-2-1-2', '5-3-2'];
+  const STAGES = ['Group stage', 'Round of 16', 'Quarterfinals', 'Semifinals', 'Final', 'Champion'];
+  const REWARDS = [100, 235, 380, 560, 760, 1050];
+  const NAMES = [
+    'AlexPress', 'MiloFC', 'AriUnited', 'NicoNo9', 'RafaSkills', 'Theo_7', 'CamPlays', 'SamiXI',
+    'Dani90', 'Joao10', 'LukaLeft', 'MaxVolley', 'ElioClutch', 'MarcoGK', 'JulesCF', 'VicOneTouch',
+    'RemyRabona', 'RioPress', 'JaeOnside', 'HugoFirst', 'AndreBox', 'LuisFinisher', 'NoahWinger',
+    'MasonTV', 'LucaRuns', 'MikaGoal', 'FedeSix', 'LeoNine', 'YuriCounter', 'Omar24', 'IvoPass',
+    'Nils16', 'RenePlay', 'ToniTempo', 'SergioCorner', 'IsaacWide', 'OliPivot', 'KaiKeeper', 'EliFC'
+  ];
+  const defs = managerFormationDefinitions();
+  const diamond = defs['4-3-1-2'].slots.map(slot => {
+    if (slot.key === 'CM') return {...slot, key:'CDM', label:'CDM', y:58, preferred:['CDM', 'CM']};
+    if (['LCM', 'RCM'].includes(slot.key)) return {...slot, y:46};
+    return slot;
+  });
+  const formations = Object.fromEntries(FORMS.map(name => [name, name === '4-1-2-1-2' ? diamond : defs[name].slots]));
+  const position = pos => ({CF:'ST', LWB:'LB', RWB:'RB'}[pos] || pos);
+  function fit(player, slot) {
+    return Math.min(...[player.position, ...player.secondary].map(pos => {
+      const primary = position(pos);
+      if ((slot.label === 'GK') !== (primary === 'GK')) return Infinity;
+      if (primary === managerFormationSlotPosition(slot)) return 0;
+      const penalty = managerFormationPositionPenalty({position:primary}, slot);
+      return slot.preferred.includes(primary) || penalty <= 6 ? penalty : Infinity;
+    }));
+  }
+
+  function originalEleven(club) {
+    const formation = PLAYER_MODE_REAL_CLUB_FORMATIONS[club.name] || '4-2-3-1';
+    const slots = defs[formation]?.slots || defs['4-2-3-1'].slots;
+    const assignments = new Map();
+    function assign(slot, visited) {
+      const candidates = club.roster.filter(p => Number.isFinite(fit(p, slot)))
+        .sort((a, b) => (b.overall - fit(b,slot) * 5) - (a.overall - fit(a,slot) * 5));
+      for (const p of candidates) {
+        if (visited.has(p.id)) continue;
+        visited.add(p.id);
+        if (assignments.has(p.id) && !assign(assignments.get(p.id), visited)) continue;
+        assignments.set(p.id, slot);
+        return true;
+      }
+      return false;
+    }
+    slots.forEach(slot => assign(slot, new Set()));
+    const selected = [...assignments].map(([pid, slot]) => {
+      const p = club.roster.find(row => row.id === pid);
+      return {...p, role:slot.label, adjustment:fit(p, slot)};
+    });
+    const missing = 11 - selected.length;
+    const reserves = club.roster.filter(p => !assignments.has(p.id)).sort((a,b) => b.overall-a.overall);
+    return selected.concat(reserves.slice(0, missing).map(p => ({...p, role:p.position, adjustment:7})));
+  }
+
+  const clubs = STARTER_TEAMS.map(([name, short, strength, color], id) => {
+    const club = {id, name, short, strength, color};
+    club.roster = REAL_MANAGER_ROSTERS[name].map((player, index) => ({
+      id: id + ':' + index, name:player.name, position:player.position,
+      secondary:player.secondaryPositions || player.positions?.slice(1) || [],
+      overall:managerStartingOverallForRealPlayer(club, player, index).overall,
+      realPlayer:true
+    }));
+    club.xi = originalEleven(club);
+    return club;
+  });
+  const catalog = clubs.flatMap(club => club.roster);
+  const players = new Map(catalog.map(p => [p.id, p]));
+  const identity = p => managerCanonicalRosterKey(p.name);
+  const playerKey = new Map(catalog.map(p => [p.id, identity(p)]));
+  function numberSeed() {
+    return crypto.getRandomValues(new Uint32Array(1))[0];
+  }
+  function rng(seed) {
+    let n = seed;
+    return () => {
+      n = (n + 0x6D2B79F5) | 0;
+      let t = Math.imul(n ^ n >>> 15, n | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(values, random) {
+    const list = [...values];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+  function create(now) {
+    return {version:1, rank:{division:0, points:0, start:now, seed:numberSeed()}, club:6, history:[], run:null, divisionResult:null};
+  }
+  function leaderboard(rank, club, now) {
+    const random = rng(rank.seed);
+    const progress = clamp((now - rank.start) / WEEK, 0, 1);
+    const users = NAMES.map((name, index) => {
+      const rate = (160 + 1140 * random() ** 1.4) * (1 + rank.division * .043);
+      const tempo = .78 + random() * .6;
+      const crest = (index + Math.floor(random() * clubs.length)) % clubs.length;
+      const games = 2 + Math.floor(random() * 7);
+      let points = 0;
+      for (let j = 0; j < games; j++) {
+        const when = clamp((j + random()) / games * tempo, .006, .996);
+        const reward = (.65 + random() * .7) * rate / games;
+        if (progress >= when) points += Math.round(reward);
+      }
+      return {name, club:crest, points};
+    });
+    return users.concat({name:'You', club, points:rank.points, user:true})
+      .sort((a,b) => b.points - a.points || Number(!!a.user) - Number(!!b.user) || a.name.localeCompare(b.name));
+  }
+  const rankOf = (rank, club, now) => leaderboard(rank, club, now).findIndex(row => row.user) + 1;
+  function rollover(state, now) {
+    if (now < state.rank.start + WEEK) return false;
+    const old = state.rank;
+    const periods = Math.floor((now - old.start) / WEEK);
+    const place = rankOf(old, state.club, old.start + WEEK);
+    const shift = place <= 10 ? 1 : place <= 20 ? 0 : -1;
+    const division = clamp(old.division + shift, 0, DIVISIONS.length - 1);
+    const next = Math.max(0, division - periods + 1);
+    state.rank = {division:next, points:0, start:old.start + periods * WEEK, seed:numberSeed()};
+    state.divisionResult = {from:old.division, to:next, place, periods};
+    return true;
+  }
+
+  function newRun(state, formation) {
+    const seed = numberSeed();
+    state.run = {
+      seed, club:state.club, formation, phase:'roulette', picks:{},
+      rolls:[], offer:null, selected:null, rerolls:1, tournament:null, reward:null
+    };
+  }
+  function draftOptions(run) {
+    const open = formations[run.formation].filter(slot => !run.picks[slot.key]);
+    const used = new Set(Object.values(run.picks).map(id => playerKey.get(id)));
+    const free = catalog.filter(p => !used.has(playerKey.get(p.id)));
+    const playerSlots = free.map(player => ({
+      player, key:playerKey.get(player.id), slots:open.filter(slot => Number.isFinite(fit(player,slot)))
+    }));
+    const counts = new Map();
+    playerSlots.forEach(({key}) => counts.set(key,(counts.get(key) || 0) + 1));
+    const eligible = new Map(open.map(slot => [slot.key, playerSlots.filter(entry => entry.slots.includes(slot))]));
+    function fillable(remaining, excluded) {
+      const assigned = new Map();
+      function assign(slot, seen) {
+        for (const {key} of eligible.get(slot.key)) {
+          if (key === excluded || seen.has(key)) continue;
+          seen.add(key);
+          if (assigned.has(key) && !assign(assigned.get(key), seen)) continue;
+          assigned.set(key, slot);
+          return true;
+        }
+        return false;
+      }
+      return remaining.every(slot => assign(slot, new Set()));
+    }
+    const byFit = new Map();
+    return new Map(playerSlots.map(({player,key,slots}) => {
+      // A single-identity player with the same set of slots leaves the same
+      // remaining choices. Players listed at multiple clubs are checked by name.
+      const signature = counts.get(key) === 1 ? slots.map(slot => slot.key).join(',') : ':' + key + ':' + player.id;
+      if (!byFit.has(signature)) {
+        byFit.set(signature,slots.filter(slot => fillable(open.filter(other => other !== slot),key)));
+      }
+      return [player.id,byFit.get(signature)];
+    }));
+  }
+  function spin(run, options, reroll) {
+    const available = clubs.filter(club => club.roster.some(p => options.get(p.id)?.length));
+    const alternatives = available.filter(club => !reroll || club.id !== run.offer);
+    if (!alternatives.length) return false;
+    if (reroll) run.rerolls--;
+    const random = rng(run.seed ^ Math.imul(run.rolls.length + 1, 98173));
+    run.selected = null;
+    run.offer = alternatives[Math.floor(random() * alternatives.length)].id;
+    run.rolls.push(run.offer);
+    run.phase = 'pick';
+    return true;
+  }
+  function place(run, p, slot, options) {
+    if (run.phase !== 'pick' || !clubs[run.offer].roster.includes(p) ||
+        !options.get(p.id)?.some(entry => entry.key === slot)) return false;
+    run.picks[slot] = p.id;
+    run.selected = null;
+    run.offer = null;
+    run.phase = Object.keys(run.picks).length === 11 ? 'squad' : 'roulette';
+    return true;
+  }
+
+  function xi(run, club) {
+    if (club !== run.club) return clubs[club].xi;
+    return formations[run.formation].map(slot => {
+      const player = players.get(run.picks[slot.key]);
+      return {...player, adjustment:fit(player, slot), role:slot.label};
+    });
+  }
+  const mean = list => list.reduce((sum, n) => sum+n, 0) / list.length;
+  const squadRating = run => Math.round(mean(Object.values(run.picks).map(id => players.get(id).overall)) || 0);
+  function power(squad) {
+    const effective = p => p.overall - p.adjustment * .72;
+    const defense = squad.filter(p => /^(GK|CB|[LR]W?B|CDM)$/.test(p.role));
+    const attack = squad.filter(p => /^(ST|CF|AM|CAM|[LR][WM])$/.test(p.role));
+    const average = mean(squad.map(effective));
+    return {attack:mean((attack.length ? attack : squad).map(effective)) * .44 + average * .56,
+      defense:mean((defense.length ? defense : squad).map(effective)) * .55 + average * .45};
+  }
+  function game(run, a, b, knockout, random) {
+    const teams = [xi(run,a), xi(run,b)];
+    const [home, away] = teams.map(power);
+    const swing = (random() - .5) * .82;
+    const expectations = [1.24 + (home.attack-away.defense)/19+swing, 1.24+(away.attack-home.defense)/19-swing]
+      .map(n => clamp(n,.16,4.2));
+    const score = expectations.map(n => Math.min(8, poisson(n, random)));
+    const regulation = [...score];
+    const events = [];
+    function scorer(side) {
+      const candidates = teams[side].filter(p => p.role !== 'GK').map(p => ({
+        name:p.name, weight:(/^(ST|CF|[LR]W)$/.test(p.role) ? 8 : /^(CB|[LR]W?B)$/.test(p.role) ? 1 : 3) * (p.overall/80) ** 3
+      }));
+      let pick = random() * candidates.reduce((sum,p) => sum+p.weight, 0);
+      return candidates.find(p => (pick -= p.weight) <= 0)?.name || candidates[0].name;
+    }
+    function goals(totals, start, duration) {
+      totals.forEach((total, side) => {
+        for (let g = 0; g < total; g++) events.push({kind:'goal', side, minute:start + 1 + Math.floor(random()*duration), name:scorer(side)});
+      });
+    }
+    goals(score,0,90);
+    events.push({kind:'chance', side:Math.floor(random()*2), minute:8 + Math.floor(random()*75), name:random() < .5 ? 'Off the bar' : 'Big save'});
+    let length = 90, kicks = [], penalties = null;
+    if (knockout && score[0] === score[1]) {
+      length = 120;
+      const extra = expectations.map(n => poisson(n / 3, random));
+      goals(extra,90,30);
+      extra.forEach((n, i) => { score[i] += n; });
+      if (score[0] === score[1]) {
+        penalties = [0,0];
+        const chance = [clamp(.75 + (home.attack-away.defense)/170,.62,.88),
+          clamp(.75 + (away.attack-home.defense)/170,.62,.88)];
+        for (let round = 0; round < 35; round++) {
+          for (const side of [0,1]) {
+            const scored = round === 34 ? side === (home.attack >= away.attack ? 0 : 1) : random() < chance[side];
+            kicks.push({side, scored});
+            if (scored) penalties[side]++;
+            if (round < 5) {
+              const left = [4-round, 5-round-side];
+              if (penalties[0] > penalties[1]+left[1] || penalties[1] > penalties[0]+left[0]) break;
+            }
+          }
+          const taken = [Math.ceil(kicks.length/2), Math.floor(kicks.length/2)];
+          if (round < 5 && (penalties[0] > penalties[1]+5-taken[1] || penalties[1] > penalties[0]+5-taken[0])) break;
+          if (round >= 4 && penalties[0] !== penalties[1]) break;
+        }
+      }
+    }
+    const decider = penalties || score;
+    const winner = decider[0] === decider[1] ? null : decider[0] > decider[1] ? a : b;
+    return {a,b,score,regulation,length,events:events.sort((x,y) => x.minute-y.minute),kicks,penalties,winner};
+  }
+  function makeTournament(run) {
+    const random = rng(run.seed ^ 0x3D34C941);
+    const ids = shuffle(clubs.map(c => c.id), random);
+    const groups = Array.from({length:6}, (_, index) => ids.slice(index*5,index*5+5));
+    const group = groups.findIndex(teams => teams.includes(run.club));
+    const fixtures = groups.map(teams => {
+      const rotation = [...teams,null];
+      return Array.from({length:5}, () => {
+        const pairs = [0,1,2].map(i => [rotation[i],rotation[5-i]]).filter(pair => !pair.includes(null));
+        rotation.splice(1,0,rotation.pop());
+        return pairs;
+      });
+    });
+    run.tournament = {groups, group, fixtures, played:[], groupRound:0, bracket:[], stage:0, pending:null, last:null, cursor:0, reveal:true};
+    run.phase = 'tournament';
+  }
+  function table(t, group) {
+    const rows = new Map(t.groups[group].map(id => [id,{id, p:0, w:0, d:0, l:0, gf:0, ga:0, gd:0, pts:0}]));
+    for (const matchday of t.played) for (const m of matchday) {
+      if (!rows.has(m.a)) continue;
+      [m.a,m.b].forEach((id,i) => {
+        const row = rows.get(id);
+        row.p++;
+        row.gf += m.score[i];
+        row.ga += m.score[1-i];
+        row.gd = row.gf - row.ga;
+        if (m.winner === id) { row.w++; row.pts += 3; }
+        else if (m.winner === null) { row.d++; row.pts++; }
+        else row.l++;
+      });
+    }
+    return [...rows.values()].sort(tableSort);
+  }
+  const tableSort = (a,b) => b.pts-a.pts || b.gd-a.gd || b.gf-a.gf || a.id-b.id;
+  function qualify(t) {
+    const rows = t.groups.map((_,i) => table(t,i).map(row => ({...row,group:i})));
+    const winners = rows.map(row => row[0]).sort(tableSort);
+    const runners = rows.map(row => row[1]).sort(tableSort);
+    const thirds = rows.map(row => row[2]).sort(tableSort).slice(0,4);
+    const seeded = winners.concat(runners.slice(0,2));
+    const unseeded = runners.slice(2).concat(thirds).reverse();
+    const partners = new Map();
+    function draw(row, seen) {
+      for (const candidate of unseeded) {
+        if (candidate.group === row.group || seen.has(candidate.id)) continue;
+        seen.add(candidate.id);
+        if (partners.has(candidate.id) && !draw(partners.get(candidate.id),seen)) continue;
+        partners.set(candidate.id,row);
+        return true;
+      }
+      return false;
+    }
+    seeded.forEach(row => draw(row,new Set()));
+    const opponents = new Map([...partners].map(([id,row]) => [row.id,id]));
+    t.bracket.push({pairs:seeded.map(row => [row.id,opponents.get(row.id)]),results:[]});
+  }
+  function nextMatch(run) {
+    const t = run.tournament;
+    if (t.pending || (!t.stage && t.groupRound === 5)) return;
+    const random = rng(run.seed ^ Math.imul(t.stage ? t.stage + 10 : t.groupRound + 1, 0x125E4));
+    if (!t.stage) {
+      const daily = t.fixtures.flatMap(rounds => rounds[t.groupRound]);
+      const matches = daily.map(([a,b]) => game(run,a,b,false,random));
+      const match = matches.find(m => m.a === run.club || m.b === run.club);
+      if (!match) {
+        t.played.push(matches); t.groupRound++;
+        nextMatch(run);
+        return;
+      }
+      t.pending = {matches, match};
+    } else {
+      const round = t.bracket[t.stage-1];
+      const matches = round.pairs.map(([a,b]) => game(run,a,b,true,random));
+      const match = matches.find(m => m.a === run.club || m.b === run.club);
+      t.pending = {matches, match};
+    }
+    t.cursor = 0;
+    t.reveal = false;
+  }
+  function credit(state, stage, now) {
+    const run = state.run;
+    if (run.reward) return;
+    const t = run.tournament;
+    const games = t.played.flat().concat(t.bracket.flatMap(round => round.results))
+      .filter(m => m.a === run.club || m.b === run.club);
+    const wins = games.filter(m => m.winner === run.club).length;
+    const draws = games.filter(m => m.winner === null).length;
+    const before = rankOf(state.rank, run.club, now);
+    const earned = REWARDS[stage] + 22*wins + 8*draws;
+    state.rank.points += earned;
+    run.reward = {stage, earned, before, after:rankOf(state.rank,run.club,now),
+      division:state.rank.division, points:state.rank.points, wins, draws, games:games.length};
+    state.history.push({id:run.seed, club:run.club, formation:run.formation, picks:{...run.picks},
+      rolls:[...run.rolls], rating:squadRating(run), reward:{...run.reward}, at:now,
+      fixtures:games.map(({a,b,score,penalties}) => ({a,b,score,penalties}))});
+    run.phase = 'results';
+  }
+  function settle(state, now) {
+    const run = state.run, t = run.tournament;
+    if (!t.pending) return;
+    const {match,matches} = t.pending;
+    t.last = {match, stage:t.stage, round:t.groupRound};
+    t.pending = null;
+    if (!t.stage) {
+      t.played.push(matches); t.groupRound++;
+      if (t.groupRound === 4 && !t.fixtures[t.group][4].some(pair => pair.includes(run.club))) {
+        nextMatch(run);
+        t.pending = null;
+      }
+      if (t.groupRound < 5) return;
+      qualify(t);
+      if (t.bracket[0].pairs.some(pair => pair.includes(run.club))) {
+        t.stage = 1;
+        return;
+      }
+      credit(state,0,now);
+      return;
+    }
+    t.bracket[t.stage-1].results = matches;
+    if (match.winner !== run.club || t.stage === 4) {
+      credit(state,match.winner === run.club ? 5 : t.stage,now);
+      return;
+    }
+    const advancing = matches.map(m => m.winner);
+    t.bracket.push({pairs:advancing.filter((_,i) => i%2 === 0).map((id,i) => [id, advancing[i*2+1]]), results:[]});
+    t.stage++;
+  }
+
+
+  const root = document.getElementById('fusDraft');
+  const menu = document.getElementById('modeScreen');
+  const launcher = document.getElementById('enterDraftBtn');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const moneyText = new Intl.NumberFormat();
+  const logos = clubs.map(c => builtInLogoForTeamName(c.name));
+  const faceNames = new Map(Object.keys(MANAGER_PLAYER_PHOTOS).map(name => [managerCanonicalRosterKey(name),name]));
+  const clean = escapeHtml;
+  let active = false, state, panel = 'home', formation = FORMS[0], selected = null, filter = 'all';
+  let memo, memoKey, reelAnimation, fxTimer, nextTimer, ticker, matchFrame, matchOffset, displayToken, pendingWrite = false;
+  let storageError = '';
+  const fmt = n => moneyText.format(n);
+  const reduced = () => reduceMotion.matches;
+  const button = (label, action, options = {}) =>
+    `<button type="button" class="btn ${options.main ? 'success fd-main' : 'secondary'} ${options.className || ''}" data-fd="${action}" ${options.disabled ? 'disabled' : ''}>${label}</button>`;
+  const crest = (id, size = '') => `<span class="fd-crest ${size}" style="--fd-club:${clubs[id].color}">${logos[id]
+    ? `<img src="${logos[id]}" alt="" draggable="false">` : clean(clubs[id].short)}</span>`;
+  const clubName = id => clean(clubs[id].name);
+  const face = p => {
+    const src = managerPlayerPhoto(p) || managerPlayerPhoto(faceNames.get(identity(p)));
+    return src ? `<img class="fd-face" src="${src}" alt="" decoding="async" draggable="false">` : `<span class="fd-face">${clean(managerPlayerInitials(p.name))}</span>`;
+  };
+  const badge = (division, small = false) => `<span class="fd-badge fd-tier-${Math.floor(division/3)} ${small ? 'fd-badge-small' : ''}"
+    aria-label="${DIVISIONS[division]}" role="img"><span>${division === 18 ? '★' : ['III','II','I'][division%3]}</span></span>`;
+  const sectionHeader = (title, detail = '') => `<div class="fd-section-head"><h2>${title}</h2>${detail ? `<span>${detail}</span>` : ''}</div>`;
+  const actionBar = (label, action, second = '') => `<div class="fd-action">${second}${button(label,action,{main:true})}</div>`;
+
+  function readState() {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    if (value.version !== 1 || !value.rank || !Array.isArray(value.history)) throw new Error('Unsupported FUS Draft save.');
+    return value;
+  }
+  function saveState(value) {
+    localStorage.setItem(KEY, JSON.stringify(value));
+    state = value;
+  }
+  function lock(work) {
+    return navigator.locks?.request ? navigator.locks.request(KEY, work) : Promise.resolve().then(work);
+  }
+  async function transaction(work) {
+    if (pendingWrite) return false;
+    pendingWrite = true;
+    try {
+      return await lock(() => {
+        const now = Date.now();
+        const old = readState();
+        const value = old || create(now);
+        const changed = rollover(value, now);
+        const result = work(value, now);
+        if (result !== false || changed || !old) saveState(value);
+        else state = value;
+        storageError = '';
+        return result !== false;
+      });
+    } catch (error) {
+      storageError = error.message || 'Draft save is unavailable.';
+      if (active) render();
+      return false;
+    } finally {
+      pendingWrite = false;
+    }
+  }
+  function optionsFor(run) {
+    const key = run.formation + ':' + Object.values(run.picks).join('/');
+    if (key !== memoKey) { memo = draftOptions(run); memoKey = key; }
+    return memo;
+  }
+  function clockText() {
+    const seconds = Math.max(0, Math.ceil((state.rank.start + WEEK - Date.now()) / 1000));
+    const days = Math.floor(seconds / 86400), hours = Math.floor(seconds / 3600) % 24;
+    const minutes = Math.floor(seconds / 60) % 60;
+    return days ? `${days}d ${hours}h` : hours ? `${hours}h ${minutes}m` : `${minutes}m ${seconds%60}s`;
+  }
+  function home() {
+    const {rank,club,history,run} = state;
+    const rows = leaderboard(rank,club,Date.now());
+    const position = rows.findIndex(row => row.user) + 1;
+    const best = history.reduce((stage,row) => Math.max(stage,row.reward.stage),-1);
+    const recent = history.at(-1);
+    const rankRow = (row,index) => {
+      const zone = index < 10 ? 'up' : index < 20 ? 'hold' : 'down';
+      return `<li class="fd-rank-row fd-zone-${zone} ${row.user ? 'fd-you' : ''}" ${row.user ? 'aria-current="true"' : ''}>
+        <span>${index+1}</span>${crest(row.club,'fd-crest-tiny')}<strong>${clean(row.name)}</strong><b>${fmt(row.points)}</b></li>`;
+    };
+    return `<div class="fd-home fd-split">
+      <div class="fd-home-side">
+        <section class="fd-card fd-division" style="--fd-identity:${clubs[club].color}">
+          <div class="fd-division-top"><span class="fd-overline">Ranked division</span><span class="fd-countdown"><span aria-hidden="true">◷</span> <span data-fd-time>${clockText()}</span> left</span></div>
+          <div class="fd-division-emblem">${badge(rank.division)}<div><h1>${DIVISIONS[rank.division]}</h1><span>Division ${rank.division+1} of 19</span></div></div>
+          <div class="fd-metrics"><div><span>Position</span><b>#${position}<small> / 40</small></b></div><div><span>Ranking points</span><b>${fmt(rank.points)}</b></div></div>
+        </section>
+        <section class="fd-card fd-identity">${crest(club)}<div><span>Club identity</span><strong>${clubName(club)}</strong></div>${button('Change','clubs',{disabled:!!run})}</section>
+        ${history.length ? `<section class="fd-card fd-record"><div><span>Best finish</span><b>${STAGES[best]}</b></div><div><span>Titles</span><b>${history.filter(row => row.reward.stage === 5).length}</b></div>${button('History','history')}</section>` : ''}
+        ${recent ? `<div class="fd-recent">Last run · ${STAGES[recent.reward.stage]} <b>+${fmt(recent.reward.earned)} RP</b></div>` : ''}
+      </div>
+      <section class="fd-card fd-board">${sectionHeader('Leaderboard', '40 participants')}
+        <div class="fd-board-key"><span>↑ Top 10</span><span>11–20 Stay</span><span>↓ 21–40</span></div>
+        <ol class="fd-ranks" tabindex="0" aria-label="Ranked leaderboard">${rows.map(rankRow).join('')}</ol>
+        ${button('Find my position','me',{className:'fd-find'})}
+      </section>
+    </div>${actionBar(run ? 'Resume' : 'Play','play')}`;
+  }
+  function clubPicker() {
+    return `<section class="fd-card fd-picker">${sectionHeader('Choose your club')}
+      <div class="fd-clubs">${clubs.map(c => `<button type="button" class="btn secondary fd-club-item ${state.club === c.id ? 'fd-on' : ''}"
+        data-fd="club:${c.id}" aria-pressed="${state.club === c.id}" style="--fd-identity:${c.color}">${crest(c.id)}${clubName(c.id)}</button>`).join('')}</div>
+      </section>${actionBar('Confirm club','clubs-done')}`;
+  }
+  function pitch(form, picks = {}, compatible = []) {
+    const slots = formations[form];
+    return `<div class="manager-pitch fd-pitch" aria-label="${form} formation">
+      <div class="manager-pitch-lines" aria-hidden="true"><i class="top-box"></i><i class="bottom-box"></i><i class="top-six"></i><i class="bottom-six"></i><i class="center-dot"></i></div>
+      ${slots.map((slot,i) => {
+        const p = players.get(picks[slot.key]);
+        const allowed = compatible.some(entry => entry.key === slot.key);
+        const label = p ? `${p.name}, ${p.overall}, ${slot.label}` : slot.label;
+        const style = `--x:${slot.x}%;--y:${slot.y}%;--slot:${i}`;
+        const content = p
+          ? `<span class="fd-pitch-portrait">${face(p)}<b>${p.overall}</b></span><span class="fd-pitch-name" title="${clean(p.name)}">${clean(p.name)}</span>`
+          : `<span class="fd-slot-empty">${slot.label}</span>`;
+        const attrs = `style="${style}" data-slot-key="${slot.key}" class="fd-slot ${p ? 'fd-slot-full' : ''} ${allowed ? 'fd-slot-fit' : ''}" aria-label="${clean(label)}"`;
+        return allowed ? `<button type="button" data-fd="slot:${slot.key}" ${attrs}>${content}</button>`
+          : `<div ${attrs}>${content}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  function formationPicker() {
+    return `<div class="fd-split fd-draft-layout"><section class="fd-card fd-pick-pitch">${sectionHeader('Formation',formation)}
+        ${pitch(formation)}</section><section class="fd-card fd-formations">${sectionHeader('Shape your XI')}
+        <div>${FORMS.map(form => `<button type="button" class="btn secondary ${formation === form ? 'fd-on' : ''}"
+          data-fd="formation:${form}" aria-pressed="${formation === form}">${form}</button>`).join('')}</div></section>
+        </div>${actionBar('Start draft','start',button('Choose club','clubs'))}`;
+  }
+  function roulette(run) {
+    const initial = run.rolls.at(-1) ?? run.club;
+    return `<div class="fd-reel-layout">
+      <section class="fd-card fd-roulette">
+        <div class="fd-reel-top">${crest(run.club)}<div><strong>${clubName(run.club)}</strong><span>${run.formation} · ${Object.keys(run.picks).length} / 11 drafted</span></div></div>
+        <h1>Club roulette</h1>
+        <div class="fd-reel-window" aria-label="Club roulette" aria-live="off"><div class="fd-reel-track">
+          ${[-1,0,1].map(offset => reelCard((initial+offset+clubs.length)%clubs.length, offset === 0)).join('')}</div><div class="fd-reel-marker"></div></div>
+        <div class="fd-reel-status" role="status">Spin to find your next club</div>
+      </section>
+    </div>${actionBar('Spin','spin')}`;
+  }
+  const reelCard = (id, current = false) => `<div class="fd-reel-item ${current ? 'fd-reel-hit' : ''}">${crest(id)}<span>${clubName(id)}</span></div>`;
+  function family(pos) {
+    if (pos === 'GK') return 'gk';
+    if (/^(CB|[LR]W?B)$/.test(pos)) return 'df';
+    if (/^(CM|CDM|CAM|[LR]M)$/.test(pos)) return 'mf';
+    return 'at';
+  }
+  function pick(run) {
+    const club = clubs[run.offer];
+    const options = optionsFor(run);
+    const compatible = options.get(selected) || [];
+    const listed = club.roster.filter(p => filter === 'all' || family(p.position) === filter)
+      .sort((a,b) => Number(!!options.get(b.id)?.length) - Number(!!options.get(a.id)?.length) || b.overall-a.overall);
+    const canReroll = run.rerolls && clubs.some(c => c !== club && c.roster.some(p => options.get(p.id)?.length));
+    const filters = [['all','All'],['gk','GK'],['df','Defenders'],['mf','Midfield'],['at','Attack']];
+    return `<div class="fd-split fd-draft-layout fd-picking">
+      <section class="fd-card fd-pick-pitch">
+        ${sectionHeader(selected ? 'Place the player' : 'Draft squad',`${Object.keys(run.picks).length} / 11 · ${run.formation}`)}
+        ${pitch(run.formation,run.picks,compatible)}
+      </section>
+      <section class="fd-card fd-roster">
+        <div class="fd-roster-head">${crest(club.id)}<div><h2>${clubName(club.id)}</h2><span>${selected ? clean(players.get(selected).name) : 'Pick a player'}</span></div>
+        ${selected ? button('Cancel','clear') : button(`Reroll · ${run.rerolls}`,'reroll',{disabled:!canReroll})}</div>
+        <div class="fd-filters" role="group" aria-label="Filter by position">${filters.map(([id,label]) =>
+          `<button type="button" class="btn secondary ${filter === id ? 'fd-on' : ''}" data-fd="filter:${id}" aria-pressed="${filter === id}">${label}</button>`).join('')}</div>
+        <div class="fd-player-list" tabindex="0" aria-label="${clubName(club.id)} players">${listed.length ? listed.map(p => {
+          const available = !!options.get(p.id)?.length;
+          return `<button type="button" class="fd-player ${selected === p.id ? 'fd-player-selected' : ''}" data-fd="player:${p.id}"
+              ${available ? '' : 'disabled aria-label="'+clean(p.name)+', unavailable"'} aria-pressed="${selected === p.id}">
+            ${face(p)}<span><strong>${clean(p.name)}</strong><small>${clean([p.position,...p.secondary].join(' · '))}</small></span>
+            ${crest(club.id,'fd-crest-tiny')}<b>${p.overall}</b></button>`;
+        }).join('') : '<p class="fd-empty">No players in this position group.</p>'}</div>
+      </section>
+    </div>`;
+  }
+  function squad(run, history = false) {
+    return `<section class="fd-card fd-squad">${sectionHeader(history ? 'Drafted squad' : 'Starting XI', run.formation)}
+      <div class="fd-squad-team">${crest(run.club)}<strong>${clubName(run.club)}</strong><b>${squadRating(run)} OVR</b></div>
+      ${pitch(run.formation,run.picks)}</section>`;
+  }
+
+  function standings(run) {
+    const t = run.tournament, rows = table(t,t.group);
+    return `<section class="fd-card fd-standings">${sectionHeader(`Group ${String.fromCharCode(65+t.group)}`, 'Group stage')}
+      <table aria-label="Group standings"><thead><tr><th scope="col">Club</th>${[['P','Played'],['W','Won'],['D','Drawn'],['L','Lost'],['GF','Goals for'],['GA','Goals against'],['GD','Goal difference'],['Pts','Points']].map(([abbrev,name]) => `<th scope="col" title="${name}" aria-label="${name}">${abbrev}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row,i) => `<tr class="${row.id === run.club ? 'fd-you' : ''}"><th scope="row">
+      <span class="fd-table-place ${i < 2 ? 'fd-table-qualifier' : ''}">${i+1}</span>${crest(row.id,'fd-crest-tiny')}<span title="${clubName(row.id)}"><span class="fd-club-long">${clubName(row.id)}</span><span class="fd-club-short">${clubs[row.id].short}</span></span></th>
+      <td>${row.p}</td><td>${row.w}</td><td>${row.d}</td><td>${row.l}</td><td>${row.gf}</td><td>${row.ga}</td><td>${row.gd > 0 ? '+' : ''}${row.gd}</td><td><b>${row.pts}</b></td></tr>`).join('')}</tbody></table>
+      <p>Top two and four best third-place clubs qualify.</p></section>`;
+  }
+  function bracket(run) {
+    const t = run.tournament;
+    return `<section class="fd-card fd-bracket">${sectionHeader('Knockout bracket')}
+      <div class="fd-bracket-tree">${STAGES.slice(1,5).map((stage,index) => {
+        const round = t.bracket[index];
+        const pair = round?.pairs.find(ids => ids.includes(run.club));
+        const result = round?.results.find(m => m.a === run.club || m.b === run.club);
+        const current = (index + 1) === t.stage && !result;
+        const win = result?.winner === run.club;
+        return `<div class="fd-bracket-step ${current ? 'fd-bracket-current' : ''} ${win ? 'fd-bracket-won' : ''}">
+          <span class="fd-bracket-node" aria-label="${result ? (win ? 'Won' : 'Lost') : ''}">${result ? (win ? '✓' : '×') : '·'}</span><span>${stage}</span>
+          ${pair ? `<span class="fd-bracket-clubs">${crest(pair[0],'fd-crest-tiny')}<b>${result ? result.score.join('–') : 'v'}</b>${crest(pair[1],'fd-crest-tiny')}</span>` : ''}</div>`;
+      }).join('')}</div>
+      <details class="fd-bracket-all"><summary>All knockout fixtures</summary>${t.bracket.map((round,index) => `
+        <div><h3>${STAGES[index+1]}</h3>${round.pairs.map(([a,b],i) => `<div class="fd-other-fixture">
+          <span>${crest(a,'fd-crest-tiny')}${clubName(a)}</span><b>${round.results[i] ? fixtureScore(round.results[i]) : 'v'}</b><span>${crest(b,'fd-crest-tiny')}${clubName(b)}</span></div>`).join('')}</div>`).join('')}</details>
+    </section>`;
+  }
+  const fixtureScore = m => m.score.join('–') + (m.penalties ? ` (${m.penalties.join('–')} pens)` : '');
+  function matchDuration(m) {
+    return m.length * 66 + (m.kicks.length ? 750 + m.kicks.length * 450 : 0) + 450;
+  }
+  function scoreCard(run, match, label, live) {
+    const order = match.a === run.club ? [0,1] : [1,0];
+    const ids = [match.a,match.b];
+    const outcome = match.winner === run.club ? 'Victory' : match.winner === null ? 'Draw' : 'Defeat';
+    return `<section class="fd-card fd-match-card">
+      <div class="fd-match-label">${label}</div>
+      <div class="fd-scoreboard">
+        ${order.map((side,i) => `${i ? `<div class="fd-score"><span data-score="0">${live ? 0 : match.score[order[0]]}</span><i>–</i><span data-score="1">${live ? 0 : match.score[order[1]]}</span></div>` : ''}
+          <div class="fd-match-club">${crest(ids[side])}<strong>${clubName(ids[side])}</strong></div>`).join('')}
+      </div>
+      <div class="fd-match-clock" data-clock>${live ? '0′' : (match.penalties ? `Penalties · ${order.map(side=>match.penalties[side]).join('–')}` : match.length === 120 ? 'After extra time' : 'Full time')}</div>
+      <div class="fd-kicks" data-kicks>${live || !match.kicks.length ? '' : kicksMarkup(match,match.kicks.length,order)}</div>
+      <div class="fd-match-event" data-match-event role="status">${live ? '' : `<b class="fd-outcome ${outcome === 'Victory' ? 'fd-positive' : outcome === 'Defeat' ? 'fd-negative' : ''}">${outcome}</b>`}</div>
+      <div class="fd-goals" data-goals>${live ? '' : goalsMarkup(match,match.length,order)}</div>
+    </section>`;
+  }
+  function kicksMarkup(match, count, order) {
+    return order.map(side => `<div>${crest(side === 0 ? match.a : match.b,'fd-crest-tiny')}${match.kicks.map((kick,index) => kick.side === side ?
+      `<span class="${index < count ? kick.scored ? 'fd-kick-good' : 'fd-kick-miss' : ''}" aria-label="${index < count ? kick.scored ? 'Scored' : 'Missed' : 'Pending'}">${index < count ? kick.scored ? '✓' : '×' : '·'}</span>` : '').join('')}</div>`).join('');
+  }
+  function goalsMarkup(match, minute, order) {
+    return order.map(side => `<div>${match.events.filter(e => e.kind === 'goal' && e.side === side && e.minute <= minute)
+      .map(e => `<div>${clean(e.name)} <b>${e.minute}′</b></div>`).join('')}</div>`).join('');
+  }
+  function tournament(run) {
+    const t = run.tournament;
+    const groupLabel = `Group ${String.fromCharCode(65+t.group)}`;
+    const upcoming = t.stage ? t.bracket[t.stage-1].pairs.find(ids => ids.includes(run.club))
+      : t.fixtures[t.group].slice(t.groupRound).flat().find(ids => ids.includes(run.club));
+    const nextOpponent = upcoming?.find(id => id !== run.club);
+    const pending = t.pending?.match;
+    const previous = t.last;
+    const match = pending || previous?.match;
+    const number = t.played.flat().filter(m => m.a === run.club || m.b === run.club).length + (pending ? 1 : 0);
+    const label = pending ? (t.stage ? STAGES[t.stage] : `${groupLabel} · Match ${number}`)
+      : previous ? (previous.stage ? STAGES[previous.stage] : `${groupLabel} · Match ${number}`) : groupLabel;
+    return `<div class="fd-split fd-tournament">
+      <div>${match ? scoreCard(run,match,label,!!pending) : `<section class="fd-card fd-draw">${sectionHeader('Group draw',groupLabel)}
+        <div class="fd-draw-crests">${t.groups[t.group].map((id,i) => `<div style="--slot:${i}">${crest(id)}<b>${clubName(id)}</b></div>`).join('')}</div></section>`}
+      ${!pending && nextOpponent !== undefined ? `<div class="fd-card fd-upcoming">${crest(nextOpponent)}<div><span>Next opponent · ${t.stage ? STAGES[t.stage] : groupLabel}</span><strong>${clubName(nextOpponent)}</strong></div></div>` : ''}</div>
+      <div>${t.stage ? bracket(run) : standings(run)}
+      ${t.stage === 1 && !pending ? `<details class="fd-card fd-detail"><summary>Group standings</summary>${standings(run)}</details>` : ''}</div>
+      </div>${actionBar(pending ? 'Skip match' : 'Play match',pending ? 'skip' : 'match')}`;
+  }
+
+  function results(run) {
+    const reward = run.reward, champion = reward.stage === 5;
+    const move = reward.before - reward.after;
+    const last = run.tournament.last;
+    const position = rankOf(state.rank,run.club,Date.now());
+    const zone = position <= 10 ? 'Promotion zone' : position <= 20 ? 'Safe zone' : 'Relegation zone';
+    return `<div class="fd-split fd-results ${champion ? 'fd-champion' : ''}">
+      <div><section class="fd-card fd-result-card">${champion ? '<div class="fd-trophy" aria-hidden="true">🏆</div>' : crest(run.club)}
+        <span class="fd-overline">${clubName(run.club)} · Tournament result</span>
+        <h1>${champion ? 'Champions' : STAGES[reward.stage]}</h1>
+        <span>${champion ? 'Tournament won' : 'Eliminated'} · ${reward.wins}W ${reward.draws}D ${reward.games-reward.wins-reward.draws}L</span>
+        ${last ? `<span class="fd-last-score">${clubName(last.match.a)} ${fixtureScore(last.match)} ${clubName(last.match.b)}</span>` : ''}
+        <div class="fd-reward"><b>+<span data-earned>${fmt(reward.earned)}</span> RP</b><span>${fmt(reward.points)} points · ${DIVISIONS[reward.division]}</span></div>
+        <div class="fd-rank-move"><strong>#<span data-rank-move>${reward.after}</span> ${move > 0 ? `<small>↑ ${move}</small>` : ''}</strong><span>${zone}</span></div>
+      </section>${run.tournament.stage ? bracket(run) : ''}</div>${squad(run,true)}
+    </div>${actionBar('Back to ranked','finish')}`;
+  }
+  function historyRun(saved) {
+    return `<div class="fd-split">${squad(saved,true)}<section class="fd-card fd-history">
+      ${sectionHeader(STAGES[saved.reward.stage],`+${fmt(saved.reward.earned)} RP`)}
+      ${(saved.fixtures || []).map(match => `<div class="fd-other-fixture">
+        <span>${crest(match.a,'fd-crest-tiny')}${clubName(match.a)}</span><b>${fixtureScore(match)}</b>
+        <span>${crest(match.b,'fd-crest-tiny')}${clubName(match.b)}</span></div>`).join('')}
+      </section></div>`;
+  }
+  function history() {
+    return `<section class="fd-card fd-history">${sectionHeader('Tournament history',`${state.history.length} runs`)}
+      ${state.history.map((row,i) => ({row,i})).reverse().map(({row,i}) => `<button type="button" class="fd-history-row" data-fd="history-run:${i}">
+        ${crest(row.club)}<span><strong>${clubName(row.club)} · ${STAGES[row.reward.stage]}</strong><small>${row.formation} · ${row.rating} OVR · ${new Date(row.at).toLocaleDateString()}</small></span>
+        <b>+${fmt(row.reward.earned)} RP</b></button>`).join('')}</section>`;
+  }
+  function divisionNotice() {
+    const result = state.divisionResult;
+    const rising = result.to > result.from;
+    const falling = result.to < result.from;
+    return `<section class="fd-card fd-division-notice">
+      <span class="fd-overline">Division results</span>
+      <div class="fd-division-emblem">${badge(result.to)}</div>
+      <h1>${rising ? 'Promoted' : falling ? 'Relegated' : 'Division held'}</h1>
+      <p>${DIVISIONS[result.from]} · Finished #${result.place}</p>
+      <strong>${DIVISIONS[result.to]}</strong>
+      </section>${actionBar('Continue','division-done')}`;
+  }
+  let historyIndex = 0;
+
+  function render({keepList = false, focus, animate = true} = {}) {
+    if (!active) return;
+    const listOffset = keepList ? root.querySelector('.fd-player-list')?.scrollTop : 0;
+    const boardOffset = root.querySelector('.fd-ranks')?.scrollTop || 0;
+    const clubOffset = root.querySelector('.fd-clubs')?.scrollTop || 0;
+    const run = state?.run;
+    const page = panel === 'run' && run ? run.phase : panel;
+    let content = '';
+    if (state) {
+      switch (page) {
+        case 'clubs': content = clubPicker(); break;
+        case 'formation': content = formationPicker(); break;
+        case 'roulette': content = roulette(run); break;
+        case 'pick': content = pick(run); break;
+        case 'squad': content = squad(run) + actionBar('Enter tournament','tournament'); break;
+        case 'tournament': content = tournament(run); break;
+        case 'results': content = results(run); break;
+        case 'history': content = history(); break;
+        case 'history-run': content = historyRun(state.history[historyIndex]); break;
+        default: content = state.divisionResult ? divisionNotice() : home();
+      }
+    }
+    root.dataset.page = page;
+    root.innerHTML = `<header class="fd-header">
+        <button type="button" class="btn secondary fd-back" data-fd="back" aria-label="${['home','run'].includes(panel) ? 'FUS main menu' : 'Back'}">‹</button>
+        <div><span>Football Universe Simulator</span><strong>FUS Draft</strong></div>
+        ${run && panel === 'run' ? crest(run.club) : badge(state?.rank.division || 0,true)}
+      </header>
+      ${storageError ? `<div class="fd-error" role="alert">${clean(storageError)} ${button('Retry','retry')}</div>` : ''}
+      <div class="fd-content ${animate ? 'fd-enter' : ''}">${content}</div>`;
+    if (listOffset) root.querySelector('.fd-player-list').scrollTop = listOffset;
+    if (clubOffset && root.querySelector('.fd-clubs')) root.querySelector('.fd-clubs').scrollTop = clubOffset;
+    if (boardOffset && root.querySelector('.fd-ranks')) root.querySelector('.fd-ranks').scrollTop = boardOffset;
+    if (focus) root.querySelector(focus)?.focus({preventScroll:true});
+    clearTimeout(nextTimer);
+    if (page === 'tournament') {
+      if (run.tournament.pending) startPlayback();
+      else queueNextMatch(run.tournament.last ? 2100 : 1500);
+    }
+    if (page === 'results' && animate) animateRewards(run.reward);
+  }
+
+  function stopVisuals() {
+    reelAnimation?.cancel();
+    reelAnimation = null;
+    clearTimeout(fxTimer);
+    clearTimeout(nextTimer);
+    cancelAnimationFrame(matchFrame);
+    matchFrame = 0;
+  }
+  const tokenFor = value => {
+    const run = value?.run;
+    const t = run?.tournament;
+    return run ? `${run.seed}:${run.phase}:${run.rolls.length}:${Object.keys(run.picks).length}:${t?.stage}:${t?.groupRound}:${!!t?.pending}` : 'home';
+  };
+  function playReel(run) {
+    stopVisuals();
+    root.dataset.page = 'roulette';
+    root.querySelector('.fd-content').innerHTML = roulette(run);
+    const spinButton = root.querySelector('[data-fd="spin"]');
+    spinButton.disabled = true;
+    spinButton.textContent = 'Spinning…';
+    const track = root.querySelector('.fd-reel-track');
+    const status = root.querySelector('.fd-reel-status');
+    const start = run.rolls.at(-2) ?? run.club;
+    const count = clubs.length + (run.offer - start + clubs.length) % clubs.length;
+    track.innerHTML = Array.from({length:count+5}, (_,i) =>
+      reelCard((start+i-2+clubs.length)%clubs.length)).join('');
+    const card = track.firstElementChild;
+    const width = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+    const startX = -(width * 2 + card.offsetWidth/2);
+    const finishX = startX - width*count;
+    const transform = n => `translate3d(${n}px,0,0)`;
+    const finish = () => {
+      if (!active || panel !== 'run' || root.querySelector('.fd-reel-track') !== track) return;
+      track.style.transform = transform(finishX);
+      reelAnimation?.cancel(); reelAnimation = null;
+      track.children[count+2].classList.add('fd-reel-hit');
+      status.textContent = clubs[run.offer].name;
+      fxTimer = setTimeout(() => render({focus:'.fd-player:not([disabled])'}), reduced() ? 30 : 420);
+    };
+    if (reduced() || typeof track.animate !== 'function') { finish(); return; }
+    reelAnimation = track.animate([
+      {transform:transform(startX), easing:'cubic-bezier(.35,.02,.55,.82)', offset:0},
+      {transform:transform(startX-width*count*.68), easing:'cubic-bezier(.18,.57,.26,1)', offset:.48},
+      {transform:transform(finishX), offset:1}
+    ], {duration:2920,fill:'forwards'});
+    reelAnimation.onfinish = finish;
+  }
+  function revealPlacement(run, slot, chosen, source) {
+    if (!active || panel !== 'run') return;
+    const existing = root.querySelector('.fd-pitch');
+    if (reduced() || !existing || !source) { go('run','.fd-action .fd-main'); return; }
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = pitch(run.formation,run.picks);
+    existing.replaceWith(wrapper.firstElementChild);
+    root.querySelectorAll('.fd-roster button').forEach(button => { button.disabled = true; });
+    const arrival = root.querySelector(`[data-slot-key="${slot}"] .fd-pitch-portrait`);
+    if (!arrival) { go('run','.fd-action .fd-main'); return; }
+    const end = arrival.getBoundingClientRect();
+    const flyer = document.createElement('div');
+    flyer.className = 'fd-flight';
+    flyer.style.cssText = `left:${end.left}px;top:${end.top}px;width:${end.width}px;height:${end.height}px`;
+    flyer.innerHTML = face(chosen);
+    root.append(flyer);
+    arrival.style.opacity = '0';
+    flyer.animate([
+      {transform:`translate3d(${source.left-end.left}px,${source.top-end.top}px,0) scale(${source.width/end.width})`,opacity:.9},
+      {transform:'translate3d(0,0,0) scale(1)',opacity:1}
+    ],{duration:300,easing:'cubic-bezier(.17,.76,.32,1)'});
+    fxTimer = setTimeout(() => {
+      flyer.remove();
+      arrival.style.opacity = '';
+      arrival.classList.add('fd-land');
+      fxTimer = setTimeout(() => go('run','.fd-action .fd-main'),180);
+    },290);
+  }
+  function animateRewards(reward) {
+    const points = root.querySelector('[data-earned]');
+    const position = root.querySelector('[data-rank-move]');
+    if (!points || !position || reduced()) return;
+    const start = performance.now();
+    function frame(now) {
+      if (!points.isConnected || document.hidden) {
+        points.textContent = fmt(reward.earned);
+        position.textContent = reward.after;
+        return;
+      }
+      const p = Math.min(1,(now-start)/900);
+      const ease = 1-(1-p)**3;
+      points.textContent = fmt(Math.round(reward.earned*ease));
+      position.textContent = Math.round(reward.before+(reward.after-reward.before)*ease);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function saveCursor() {
+    const cursor = Math.floor(matchOffset || 0);
+    const token = displayToken;
+    if (!token || !cursor) return;
+    return transaction(value => {
+      if (tokenFor(value) !== token || !value.run?.tournament?.pending || value.run.tournament.cursor >= cursor) return false;
+      value.run.tournament.cursor = cursor;
+    });
+  }
+  function startPlayback() {
+    cancelAnimationFrame(matchFrame);
+    if (document.hidden) return;
+    const run = state.run, t = run.tournament, match = t.pending.match;
+    const token = tokenFor(state);
+    const start = performance.now() - Math.max(t.cursor, token === displayToken ? matchOffset || 0 : 0);
+    displayToken = token;
+    const order = match.a === run.club ? [0,1] : [1,0];
+    const scoreNodes = [...root.querySelectorAll('[data-score]')];
+    const clock = root.querySelector('[data-clock]');
+    const status = root.querySelector('[data-match-event]');
+    const goals = root.querySelector('[data-goals]');
+    const kicks = root.querySelector('[data-kicks]');
+    let lastMinute = -1, shownEvents = -1, shownKicks = -1, checkpoint = t.cursor;
+    function frame(now) {
+      if (!active || document.hidden || token !== tokenFor(state) || !clock.isConnected) return;
+      matchOffset = now-start;
+      const minute = Math.min(match.length,Math.floor(matchOffset/66));
+      const count = matchOffset < match.length*66 ? -1 : Math.max(0,Math.min(match.kicks.length,
+        Math.floor((matchOffset-match.length*66-300)/450)));
+      if (minute !== lastMinute) {
+        lastMinute = minute;
+        clock.textContent = minute === 120 && match.kicks.length ? 'Penalty shootout' : minute > 90 ? `${minute}′ · Extra time` : `${minute}′`;
+        const events = match.events.filter(e => e.minute <= minute);
+        if (events.length !== shownEvents) {
+          shownEvents = events.length;
+          const latest = events.at(-1);
+          order.forEach((side,i) => {
+            const current = String(events.filter(e => e.side === side && e.kind === 'goal').length);
+            if (scoreNodes[i].textContent !== current) {
+              scoreNodes[i].textContent = current;
+              if (!reduced()) scoreNodes[i].animate([{transform:'scale(1.25)',color:'#6ee7a0'},{transform:'scale(1)'}],{duration:370});
+            }
+          });
+          goals.innerHTML = goalsMarkup(match,minute,order);
+          if (latest) {
+            status.classList.remove('fd-event-rise');
+            status.innerHTML = `<span class="fd-event-rise">${latest.minute}′ · ${latest.kind === 'goal' ? 'Goal! ' : ''}${clean(latest.name)}</span>`;
+          }
+        }
+      }
+      if (match.kicks.length && count >= 0 && shownKicks !== count) {
+        shownKicks = count;
+        kicks.innerHTML = kicksMarkup(match,count,order);
+        if (count) status.textContent = match.kicks[count-1].scored ? 'Penalty scored' : 'Penalty missed';
+      }
+      if (matchOffset >= matchDuration(match) && !pendingWrite) { finishMatch(token); return; }
+      if (matchOffset-checkpoint >= 1000 && !pendingWrite) { checkpoint = matchOffset; saveCursor(); }
+      matchFrame = requestAnimationFrame(frame);
+    }
+    matchFrame = requestAnimationFrame(frame);
+  }
+  function queueNextMatch(delay) {
+    clearTimeout(nextTimer);
+    if (!document.hidden) nextTimer = setTimeout(() => beginMatch(),delay);
+  }
+  async function beginMatch() {
+    if (!active || panel !== 'run' || document.hidden || state.run?.phase !== 'tournament' ||
+        state.run.tournament.pending) return;
+    clearTimeout(nextTimer);
+    const expected = tokenFor(state);
+    if (await transaction(value => {
+      if (value.run?.phase !== 'tournament' || tokenFor(value) !== expected) return false;
+      nextMatch(value.run);
+    })) render({focus:'.fd-action .fd-main'});
+    else if (pendingWrite) queueNextMatch(300);
+  }
+  async function finishMatch(token) {
+    cancelAnimationFrame(matchFrame);
+    const done = await transaction((value,now) => {
+      if (token !== tokenFor(value)) return false;
+      settle(value,now);
+    });
+    if (active) {
+      displayToken = null;
+      matchOffset = 0;
+      render({focus:done ? '.fd-action .fd-main' : undefined});
+    }
+  }
+  function preloadLogos() {
+    for (const src of logos) if (src) new Image().src = src;
+  }
+  async function openDraft() {
+    await transaction(() => false);
+    active = true;
+    panel = 'home';
+    menu.classList.add('hidden');
+    root.classList.remove('hidden');
+    document.body.classList.add('fus-draft-active');
+    window.scrollTo(0,0);
+    render({focus:'.fd-back'});
+    preloadLogos();
+    let lastRankRefresh = Date.now();
+    ticker = setInterval(async () => {
+      if (!active || document.hidden || !state) return;
+      const time = root.querySelector('[data-fd-time]');
+      if (time) time.textContent = clockText();
+      if (panel === 'home' && Date.now() >= state.rank.start + WEEK) {
+        if (await transaction(() => false) || state.divisionResult) render();
+      } else if (time && Date.now() - lastRankRefresh >= 60000) {
+        lastRankRefresh = Date.now();
+        const action = document.activeElement?.dataset.fd;
+        const focus = action ? `[data-fd="${CSS.escape(action)}"]` :
+          document.activeElement?.classList.contains('fd-ranks') ? '.fd-ranks' : undefined;
+        render({animate:false,focus});
+      }
+    },1000);
+  }
+  function leaveDraft() {
+    saveCursor();
+    active = false;
+    stopVisuals();
+    clearInterval(ticker);
+    displayToken = null;
+    matchOffset = 0;
+    root.classList.add('hidden');
+    root.replaceChildren();
+    document.body.classList.remove('fus-draft-active');
+    menu.classList.remove('hidden');
+    launcher.focus({preventScroll:true});
+  }
+  function go(next, focus = '.fd-back') {
+    stopVisuals();
+    panel = next;
+    if (next === 'run') selected = state.run?.selected || null;
+    window.scrollTo(0,0);
+    render({focus});
+  }
+  let whereFrom = 'home';
+  launcher.addEventListener('click',openDraft);
+  root.addEventListener('click',async event => {
+    const target = event.target.closest('[data-fd]');
+    if (!target || target.disabled || (pendingWrite && target.dataset.fd !== 'back')) return;
+    const [action,...parts] = target.dataset.fd.split(':');
+    const arg = parts.join(':');
+    const run = state?.run;
+    if (action === 'back') {
+      if (panel === 'home' || panel === 'run') leaveDraft();
+      else if (panel === 'clubs') go(whereFrom);
+      else if (panel === 'history-run') go('history');
+      else go('home');
+      return;
+    }
+    if (action === 'retry') { await transaction(() => false); render(); return; }
+    if (!state) return;
+    switch (action) {
+      case 'play': go(run ? 'run' : 'formation'); break;
+      case 'clubs': whereFrom = panel; go('clubs'); break;
+      case 'club':
+        if (await transaction(value => { if (value.run) return false; value.club = Number(arg); }))
+          render({animate:false,focus:`[data-fd="club:${arg}"]`});
+        break;
+      case 'clubs-done': go(whereFrom); break;
+      case 'formation': formation = arg; render({animate:false,focus:`[data-fd="formation:${arg}"]`}); break;
+      case 'history': go('history'); break;
+      case 'history-run': historyIndex = Number(arg); go('history-run'); break;
+      case 'me': root.querySelector('.fd-you')?.scrollIntoView({block:'nearest',behavior:reduced() ? 'instant' : 'smooth'}); break;
+      case 'start':
+        if (await transaction(value => { if (value.run) return false; newRun(value,formation); })) go('run','.fd-action .fd-main');
+        break;
+      case 'spin':
+      case 'reroll': {
+        const reroll = action === 'reroll';
+        const expected = tokenFor(state);
+        if (await transaction(value => {
+          if (tokenFor(value) !== expected || value.run.phase !== (reroll ? 'pick' : 'roulette') || (reroll && !value.run.rerolls)) return false;
+          return spin(value.run,optionsFor(value.run),reroll);
+        })) { selected = null; filter = 'all'; if (active) playReel(state.run); }
+        break;
+      }
+      case 'filter': filter = arg; render({animate:false,focus:`[data-fd="filter:${arg}"]`}); break;
+      case 'player':
+      case 'clear': {
+        const player = action === 'clear' ? null : arg;
+        const expected = tokenFor(state);
+        if (await transaction(value => {
+          if (tokenFor(value) !== expected || value.run?.phase !== 'pick' ||
+            (player && !optionsFor(value.run).get(player)?.length)) return false;
+          value.run.selected = player;
+        })) {
+          selected = player;
+          render({keepList:true,animate:false,focus:player ? '.fd-slot-fit' : '.fd-player:not([disabled])'});
+        }
+        break;
+      }
+      case 'slot': {
+        const expected = tokenFor(state), chosen = players.get(selected);
+        const source = root.querySelector('.fd-player-selected .fd-face')?.getBoundingClientRect();
+        if (chosen && await transaction(value => tokenFor(value) === expected && place(value.run,chosen,arg,optionsFor(value.run)))) {
+          selected = null;
+          filter = 'all';
+          revealPlacement(state.run,arg,chosen,source);
+        }
+        break;
+      }
+      case 'tournament':
+        if (await transaction(value => { if (value.run?.phase !== 'squad') return false; makeTournament(value.run); }))
+          go('run','.fd-action .fd-main');
+        break;
+      case 'match': await beginMatch(); break;
+      case 'skip': await finishMatch(tokenFor(state)); break;
+      case 'finish':
+        if (await transaction(value => { if (value.run?.phase !== 'results') return false; value.run = null; })) go('home');
+        break;
+      case 'division-done':
+        if (await transaction(value => { value.divisionResult = null; })) go('home');
+        break;
+    }
+  });
+  document.addEventListener('visibilitychange',() => {
+    if (!active) return;
+    if (document.hidden) {
+      saveCursor();
+      clearTimeout(nextTimer);
+      cancelAnimationFrame(matchFrame);
+    } else if (panel === 'run' && state?.run?.phase === 'tournament') {
+      if (state.run.tournament.pending) startPlayback();
+      else queueNextMatch(950);
+    }
+  });
+  window.addEventListener('pagehide',() => { if (active) saveCursor(); });
+  window.addEventListener('storage',event => {
+    if (!active || event.key !== KEY || !event.newValue) return;
+    try {
+      const value = readState();
+      const changed = tokenFor(state) !== tokenFor(value) || state.run?.selected !== value.run?.selected ||
+        (panel === 'home' && (state.rank.start !== value.rank.start || state.rank.points !== value.rank.points || state.club !== value.club));
+      state = value;
+      if (changed) {
+        stopVisuals();
+        selected = state.run?.selected || null;
+        if (!state.run && panel === 'run') panel = 'home';
+        render();
+      }
+    } catch (error) {
+      storageError = error.message;
+      render();
+    }
+  });
+})();
+
+</script>
 </body>
 </html>
