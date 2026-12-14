@@ -1,0 +1,27 @@
+name: Stage FUS Draft ranking activity
+on:
+  push:
+    branches: [codex/fus-draft-ranking-stage]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 629fa15e78b54fe666b9b78eba80ce40399cd894
+      - name: Assemble and verify the release
+        shell: bash
+        run: |
+          base64 -d <<'PATCH' | gzip -dc > "$RUNNER_TEMP/fus-draft.patch"
+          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
+          PATCH
+          git apply --check "$RUNNER_TEMP/fus-draft.patch"
+          git apply --index "$RUNNER_TEMP/fus-draft.patch"
+          test "$(git hash-object index.html)" = 'a78b259285b417e756fb3cf6bb471df5af6d4584'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Award rival RP after FUS Draft rounds'
+          git push origin HEAD:refs/heads/codex/fus-draft-ranking-ready
