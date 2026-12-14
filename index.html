@@ -12071,6 +12071,11 @@ body.fus-draft-active { overscroll-behavior-x:none; }
 .fd-rank-row > span:first-child { font-weight:750; color:var(--fd-muted); }
 .fd-zone-up > span:first-child { color:var(--fd-green); }
 .fd-zone-down > span:first-child { color:var(--fd-red); }
+.fd-rival-gain { margin-inline-end:7px; color:var(--fd-green); font-size:10px; font-weight:750; }
+.fd-round-ranks { margin-bottom:8px; padding-block:0; }
+.fd-round-ranks summary { min-height:44px; padding-block:13px; cursor:pointer; font-size:12px; }
+.fd-round-ranks summary > span { margin-inline-start:6px; color:var(--fd-green); }
+.fd-round-ranks .fd-ranks { margin-bottom:9px; }
 .fd-rank-row b { text-align:right; font-variant-numeric:tabular-nums; }
 .fd-you { background:#2356a657; }
 #fusDraft .fd-find { min-height:44px; margin:2px 0 0 auto; display:flex; font-size:11px; }
@@ -38206,7 +38211,7 @@ function renderWorldCupQualification() {
     bootFootballUniverse();
 
     function setupPhoneUpdate() {
-      const build = "a1a0d46cba2d1242";
+      const build = "97b3cc56baff6e7e";
       const button = $("fusCheckUpdate");
       const status = $("fusUpdateStatus");
       const newest = "You’re on the newest version.";
@@ -38333,6 +38338,7 @@ function renderWorldCupQualification() {
   const FORMS = ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '3-4-3', '4-1-2-1-2', '5-3-2'];
   const STAGES = ['Group stage', 'Round of 16', 'Quarterfinals', 'Semifinals', 'Final', 'Champion'];
   const REWARDS = [100, 235, 380, 560, 760, 1050];
+  const RIVAL_ROTATION = 3;
   const NAMES = [
     'AlexPress', 'MiloFC', 'AriUnited', 'NicoNo9', 'RafaSkills', 'Theo_7', 'CamPlays', 'SamiXI',
     'Dani90', 'Joao10', 'LukaLeft', 'MaxVolley', 'ElioClutch', 'MarcoGK', 'JulesCF', 'VicOneTouch',
@@ -38420,10 +38426,24 @@ function renderWorldCupQualification() {
     return list;
   }
   function create(now) {
-    return {version:1, rank:{division:0, points:0, start:now, seed:numberSeed()}, club:6, history:[], run:null, divisionResult:null};
+    return {version:1, rank:{division:0, points:0, start:now, seed:numberSeed(), rounds:0}, club:6, history:[], run:null, divisionResult:null};
   }
+  function restoreRankActivity(state) {
+    const rank = state.rank;
+    if (Number.isSafeInteger(rank.rounds) && rank.rounds >= 0) return false;
+    rank.rounds = state.history.reduce((rounds, entry) => {
+      const games = entry.reward?.games;
+      return entry.at >= rank.start && entry.at < rank.start + WEEK && Number.isSafeInteger(games) && games > 0
+        ? rounds + games : rounds;
+    },0);
+    return true;
+  }
+
   function leaderboard(rank, club, now) {
     const random = rng(rank.seed);
+    const activity = rng(rank.seed ^ 0x1a7b9c5f);
+    const rotation = shuffle(NAMES.map((_,index) => index % RIVAL_ROTATION),activity);
+    const rounds = rank.rounds ?? 0;
     const progress = clamp((now - rank.start) / WEEK, 0, 1);
     const users = NAMES.map((name, index) => {
       const rate = (160 + 1140 * random() ** 1.4) * (1 + rank.division * .043);
@@ -38436,7 +38456,11 @@ function renderWorldCupQualification() {
         const reward = (.65 + random() * .7) * rate / games;
         if (progress >= when) points += Math.round(reward);
       }
-      return {name, club:crest, points};
+      const slot = rotation[index];
+      const perRound = Math.round((16 + 28 * activity()) * (1 + rank.division * .035));
+      const appearances = Math.floor((rounds + RIVAL_ROTATION - 1 - slot) / RIVAL_ROTATION);
+      const roundGain = rounds > 0 && (rounds - 1) % RIVAL_ROTATION === slot ? perRound : 0;
+      return {name, club:crest, points:points + appearances * perRound, roundGain};
     });
     return users.concat({name:'You', club, points:rank.points, user:true})
       .sort((a,b) => b.points - a.points || Number(!!a.user) - Number(!!b.user) || a.name.localeCompare(b.name));
@@ -38450,7 +38474,7 @@ function renderWorldCupQualification() {
     const shift = place <= 10 ? 1 : place <= 20 ? 0 : -1;
     const division = clamp(old.division + shift, 0, DIVISIONS.length - 1);
     const next = Math.max(0, division - periods + 1);
-    state.rank = {division:next, points:0, start:old.start + periods * WEEK, seed:numberSeed()};
+    state.rank = {division:next, points:0, start:old.start + periods * WEEK, seed:numberSeed(), rounds:0};
     state.divisionResult = {from:old.division, to:next, place, periods};
     return true;
   }
@@ -38698,6 +38722,8 @@ function renderWorldCupQualification() {
     const {match,matches} = t.pending;
     t.last = {match, stage:t.stage, round:t.groupRound};
     t.pending = null;
+    restoreRankActivity(state);
+    state.rank.rounds++;
     if (!t.stage) {
       t.played.push(matches); t.groupRound++;
       if (t.groupRound === 4 && !t.fixtures[t.group][4].some(pair => pair.includes(run.club))) {
@@ -38773,7 +38799,8 @@ function renderWorldCupQualification() {
         const now = Date.now();
         const old = readState();
         const value = old || create(now);
-        const changed = rollover(value, now);
+        const restored = restoreRankActivity(value);
+        const changed = rollover(value, now) || restored;
         const result = work(value, now);
         if (result !== false || changed || !old) saveState(value);
         else state = value;
@@ -38799,17 +38826,27 @@ function renderWorldCupQualification() {
     const minutes = Math.floor(seconds / 60) % 60;
     return days ? `${days}d ${hours}h` : hours ? `${hours}h ${minutes}m` : `${minutes}m ${seconds%60}s`;
   }
+  function rankList(rows) {
+    return `<ol class="fd-ranks" tabindex="0" aria-label="Ranked leaderboard">${rows.map((row,index) => {
+      const zone = index < 10 ? 'up' : index < 20 ? 'hold' : 'down';
+      const gain = row.roundGain ? `<small class="fd-rival-gain" aria-label="Gained ${fmt(row.roundGain)} RP last round">+${fmt(row.roundGain)}</small>` : '';
+      return `<li class="fd-rank-row fd-zone-${zone} ${row.user ? 'fd-you' : ''}" ${row.user ? 'aria-current="true"' : ''}>
+        <span>${index+1}</span>${crest(row.club,'fd-crest-tiny')}<strong>${clean(row.name)}</strong><b>${gain}${fmt(row.points)}</b></li>`;
+    }).join('')}</ol>`;
+  }
+  function tournamentRanks(run) {
+    const rows = leaderboard(state.rank,run.club,Date.now());
+    const position = rows.findIndex(row => row.user) + 1;
+    const gainers = rows.filter(row => row.roundGain).length;
+    return `<details class="fd-card fd-round-ranks"><summary><strong>Leaderboard · #${position}</strong>
+      ${gainers ? `<span>${gainers} rivals gained RP</span>` : ''}</summary>${rankList(rows)}</details>`;
+  }
   function home() {
     const {rank,club,history,run} = state;
     const rows = leaderboard(rank,club,Date.now());
     const position = rows.findIndex(row => row.user) + 1;
     const best = history.reduce((stage,row) => Math.max(stage,row.reward.stage),-1);
     const recent = history.at(-1);
-    const rankRow = (row,index) => {
-      const zone = index < 10 ? 'up' : index < 20 ? 'hold' : 'down';
-      return `<li class="fd-rank-row fd-zone-${zone} ${row.user ? 'fd-you' : ''}" ${row.user ? 'aria-current="true"' : ''}>
-        <span>${index+1}</span>${crest(row.club,'fd-crest-tiny')}<strong>${clean(row.name)}</strong><b>${fmt(row.points)}</b></li>`;
-    };
     return `<div class="fd-home fd-split">
       <div class="fd-home-side">
         <section class="fd-card fd-division" style="--fd-identity:${clubs[club].color}">
@@ -38823,7 +38860,7 @@ function renderWorldCupQualification() {
       </div>
       <section class="fd-card fd-board">${sectionHeader('Leaderboard', '40 participants')}
         <div class="fd-board-key"><span>↑ Top 10</span><span>11–20 Stay</span><span>↓ 21–40</span></div>
-        <ol class="fd-ranks" tabindex="0" aria-label="Ranked leaderboard">${rows.map(rankRow).join('')}</ol>
+        ${rankList(rows)}
         ${button('Find my position','me',{className:'fd-find'})}
       </section>
     </div>${actionBar(run ? 'Resume' : 'Play','play')}`;
@@ -39001,7 +39038,7 @@ function renderWorldCupQualification() {
       <div>${match ? scoreCard(run,match,label,!!pending) : `<section class="fd-card fd-draw">${sectionHeader('Group draw',groupLabel)}
         <div class="fd-draw-crests">${t.groups[t.group].map((id,i) => `<div style="--slot:${i}">${crest(id)}<b>${clubName(id)}</b></div>`).join('')}</div></section>`}
       ${!pending && nextOpponent !== undefined ? `<div class="fd-card fd-upcoming">${crest(nextOpponent)}<div><span>Next opponent · ${t.stage ? STAGES[t.stage] : groupLabel}</span><strong>${clubName(nextOpponent)}</strong></div></div>` : ''}</div>
-      <div>${t.stage ? bracket(run) : standings(run)}
+      <div>${tournamentRanks(run)}${t.stage ? bracket(run) : standings(run)}
       ${t.stage === 1 && !pending ? `<details class="fd-card fd-detail"><summary>Group standings</summary>${standings(run)}</details>` : ''}</div>
       </div>${actionBar(pending ? 'Skip match' : 'Play match',pending ? 'skip' : 'match')}`;
   }
@@ -39055,6 +39092,7 @@ function renderWorldCupQualification() {
     if (!active) return;
     const listOffset = keepList ? root.querySelector('.fd-player-list')?.scrollTop : 0;
     const boardOffset = root.querySelector('.fd-ranks')?.scrollTop || 0;
+    const ranksExpanded = root.querySelector('.fd-round-ranks')?.open;
     const clubOffset = root.querySelector('.fd-clubs')?.scrollTop || 0;
     const run = state?.run;
     const page = panel === 'run' && run ? run.phase : panel;
@@ -39083,6 +39121,7 @@ function renderWorldCupQualification() {
       <div class="fd-content ${animate ? 'fd-enter' : ''}">${content}</div>`;
     if (listOffset) root.querySelector('.fd-player-list').scrollTop = listOffset;
     if (clubOffset && root.querySelector('.fd-clubs')) root.querySelector('.fd-clubs').scrollTop = clubOffset;
+    if (ranksExpanded && root.querySelector('.fd-round-ranks')) root.querySelector('.fd-round-ranks').open = true;
     if (boardOffset && root.querySelector('.fd-ranks')) root.querySelector('.fd-ranks').scrollTop = boardOffset;
     if (focus) root.querySelector(focus)?.focus({preventScroll:true});
     clearTimeout(nextTimer);
@@ -39431,7 +39470,7 @@ function renderWorldCupQualification() {
     try {
       const value = readState();
       const changed = tokenFor(state) !== tokenFor(value) || state.run?.selected !== value.run?.selected ||
-        (panel === 'home' && (state.rank.start !== value.rank.start || state.rank.points !== value.rank.points || state.club !== value.club));
+        (panel === 'home' && (state.rank.start !== value.rank.start || state.rank.points !== value.rank.points || state.rank.rounds !== value.rank.rounds || state.club !== value.club));
       state = value;
       if (changed) {
         stopVisuals();
