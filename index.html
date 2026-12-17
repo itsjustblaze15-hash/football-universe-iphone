@@ -38222,7 +38222,7 @@ function renderWorldCupQualification() {
     bootFootballUniverse();
 
     function setupPhoneUpdate() {
-      const build = "5b224698e365f69e";
+      const build = "ced0787422e88ade";
       const button = $("fusCheckUpdate");
       const status = $("fusUpdateStatus");
       const newest = "You’re on the newest version.";
@@ -38436,17 +38436,26 @@ function renderWorldCupQualification() {
     return list;
   }
   function create(now) {
-    return {version:1, rank:{division:0, points:0, start:now, seed:numberSeed(), rounds:0}, club:6, history:[], run:null, divisionResult:null};
+    return {version:1, rank:{division:0, points:0, start:now, seed:numberSeed(), rounds:0, revealRounds:0, revealFrom:0}, club:6, history:[], run:null, divisionResult:null};
   }
   function restoreRankActivity(state) {
     const rank = state.rank;
-    if (Number.isSafeInteger(rank.rounds) && rank.rounds >= 0) return false;
-    rank.rounds = state.history.reduce((rounds, entry) => {
-      const games = entry.reward?.games;
-      return entry.at >= rank.start && entry.at < rank.start + WEEK && Number.isSafeInteger(games) && games > 0
-        ? rounds + games : rounds;
-    },0);
-    return true;
+    let changed = false;
+    if (!Number.isSafeInteger(rank.rounds) || rank.rounds < 0) {
+      rank.rounds = state.history.reduce((rounds, entry) => {
+        const games = entry.reward?.games;
+        return entry.at >= rank.start && entry.at < rank.start + WEEK && Number.isSafeInteger(games) && games > 0
+          ? rounds + games : rounds;
+      },0);
+      changed = true;
+    }
+    // Preserve the standings visible just before this update, even mid-run.
+    if (!Number.isSafeInteger(rank.revealRounds) || rank.revealRounds < 0 || rank.revealRounds > rank.rounds) {
+      rank.revealRounds = rank.rounds;
+      rank.revealFrom = rank.rounds;
+      changed = true;
+    }
+    return changed;
   }
 
   function runRP(stage, wins, draws) {
@@ -38484,7 +38493,8 @@ function renderWorldCupQualification() {
   }
 
   function rivalStandings(rank) {
-    const rounds = Math.max(0, rank.rounds || 0);
+    const rounds = Math.max(0, rank.revealRounds ?? rank.rounds ?? 0);
+    const previous = clamp(rank.revealFrom ?? rounds,0,rounds);
     return NAMES.map((name, index) => {
       const random = rng(rank.seed ^ Math.imul(index + 1, 0x9E3779B1));
       const crest = (index + Math.floor(random() * clubs.length)) % clubs.length;
@@ -38493,8 +38503,9 @@ function renderWorldCupQualification() {
       const cup = {stage:0, groupMatches:0, groupPoints:0};
       let points = 0, roundGain = 0;
       for (let game = 0; game < rounds; game++) {
-        roundGain = rivalMatch(random, strength, cup);
-        points += roundGain;
+        const gain = rivalMatch(random, strength, cup);
+        points += gain;
+        if (game >= previous) roundGain += gain;
       }
       return {name, club:crest, points, roundGain};
     });
@@ -38513,7 +38524,7 @@ function renderWorldCupQualification() {
     const shift = place <= 10 ? 1 : place <= 20 ? 0 : -1;
     const division = clamp(old.division + shift, 0, DIVISIONS.length - 1);
     const next = Math.max(0, division - periods + 1);
-    state.rank = {division:next, points:0, start:old.start + periods * WEEK, seed:numberSeed(), rounds:0};
+    state.rank = {division:next, points:0, start:old.start + periods * WEEK, seed:numberSeed(), rounds:0, revealRounds:0, revealFrom:0};
     state.divisionResult = {from:old.division, to:next, place, periods};
     return true;
   }
@@ -38743,19 +38754,6 @@ function renderWorldCupQualification() {
     t.cursor = 0;
     t.reveal = false;
   }
-  function bankMatchRP(state) {
-    const run = state.run, t = run.tournament;
-    const points = (match, stage) => match.a === run.club || match.b === run.club
-      ? matchRP(stage, match.winner === run.club, match.winner === null) : 0;
-    const groupTotal = t.played.flat().reduce((sum, match) => sum + points(match,0),0);
-    const bracketTotal = t.bracket.reduce((sum, round, index) =>
-      sum + round.results.reduce((total, match) => total + points(match,index+1),0),0);
-    const total = groupTotal + bracketTotal;
-    const delta = Math.max(0, total - (t.rpBanked || 0));
-    state.rank.points += delta;
-    state.rank.roundGain = delta;
-    t.rpBanked = total;
-  }
   function credit(state, stage, now) {
     const run = state.run;
     if (run.reward) return;
@@ -38764,13 +38762,19 @@ function renderWorldCupQualification() {
       .filter(m => m.a === run.club || m.b === run.club);
     const wins = games.filter(m => m.winner === run.club).length;
     const draws = games.filter(m => m.winner === null).length;
-    const before = t.rpBefore ?? rankOf(state.rank, run.club, now);
+    const beforeRows = leaderboard(state.rank,run.club,now);
+    const before = beforeRows.findIndex(row => row.user) + 1;
     const earned = runRP(stage, wins, draws);
+    // If this run began before the update, keep RP it already paid and only pay the remainder.
     const remainder = Math.max(0, earned - (t.rpBanked || 0));
     state.rank.points += remainder;
-    state.rank.roundGain = (state.rank.roundGain || 0) + remainder;
+    state.rank.roundGain = remainder;
+    state.rank.revealFrom = state.rank.revealRounds;
+    state.rank.revealRounds = state.rank.rounds;
+    const after = rankOf(state.rank,run.club,now);
     t.rpBanked = earned;
-    run.reward = {stage, earned, before, after:rankOf(state.rank,run.club,now),
+    state.rank.lastRun = {before, after, gain:earned, order:beforeRows.map(row => row.name), seed:run.seed};
+    run.reward = {stage, earned, before, after,
       division:state.rank.division, points:state.rank.points, wins, draws, games:games.length};
     state.history.push({id:run.seed, club:run.club, formation:run.formation, picks:{...run.picks},
       rolls:[...run.rolls], rating:squadRating(run), reward:{...run.reward}, at:now,
@@ -38784,7 +38788,6 @@ function renderWorldCupQualification() {
     t.last = {match, stage:t.stage, round:t.groupRound};
     t.pending = null;
     restoreRankActivity(state);
-    if (t.rpBefore == null) t.rpBefore = rankOf(state.rank, run.club, now);
     state.rank.rounds++;
     if (!t.stage) {
       t.played.push(matches); t.groupRound++;
@@ -38792,7 +38795,6 @@ function renderWorldCupQualification() {
         nextMatch(run);
         t.pending = null;
       }
-      bankMatchRP(state);
       if (t.groupRound < 5) return;
       qualify(t);
       if (t.bracket[0].pairs.some(pair => pair.includes(run.club))) {
@@ -38803,7 +38805,6 @@ function renderWorldCupQualification() {
       return;
     }
     t.bracket[t.stage-1].results = matches;
-    bankMatchRP(state);
     if (match.winner !== run.club || t.stage === 4) {
       credit(state,match.winner === run.club ? 5 : t.stage,now);
       return;
@@ -38896,21 +38897,21 @@ function renderWorldCupQualification() {
       const before = beforeOrder?.indexOf(row.name) ?? -1;
       const shift = before < 0 ? 0 : before - index;
       const movement = shift ? `<small class="fd-rank-delta ${shift < 0 ? 'down' : ''}" aria-label="${shift > 0 ? 'Up' : 'Down'} ${Math.abs(shift)} places">${shift > 0 ? '↑' : '↓'}${Math.abs(shift)}</small>` : '';
-      const gain = row.roundGain ? `<small class="fd-rival-gain" aria-label="Gained ${fmt(row.roundGain)} RP last match">+${fmt(row.roundGain)}</small>` : '';
+      const gain = row.roundGain ? `<small class="fd-rival-gain" aria-label="Earned ${fmt(row.roundGain)} RP last run">+${fmt(row.roundGain)}</small>` : '';
       return `<li data-fd-shift="${shift}" class="fd-rank-row fd-zone-${zone} ${row.user ? 'fd-you' : ''}" ${row.user ? 'aria-current="true"' : ''}>
         <span>${index+1}</span>${crest(row.club,'fd-crest-tiny')}<strong>${clean(row.name)}${movement}</strong><b>${gain}${fmt(row.points)}</b></li>`;
     }).join('')}</ol>`;
   }
   function postMatchRanks() {
-    const last = state.rank.lastMatch;
+    const last = state.rank.lastRun;
     if (!last) return home();
     const rows = leaderboard(state.rank,state.run?.club ?? state.club,Date.now());
     const up = last.before - last.after;
     const move = up > 0 ? `↑ Up ${up}` : up < 0 ? `↓ Down ${-up}` : 'No change';
     return `<section class="fd-card fd-post-rank">
-      ${sectionHeader('Match complete', DIVISIONS[state.rank.division])}
+      ${sectionHeader('Draft run complete', DIVISIONS[state.rank.division])}
       <h2 tabindex="-1" id="fd-match-rank-title" class="fd-position-change">#${last.before} <span aria-label="to">→</span> #${last.after}</h2>
-      <p class="fd-match-rank-meta"><strong class="${up < 0 ? 'fd-rank-fell' : ''}">${move}</strong><span>+${fmt(last.gain)} RP</span><span>39 rivals gained RP last match</span></p>
+      <p class="fd-match-rank-meta"><strong class="${up < 0 ? 'fd-rank-fell' : ''}">${move}</strong><span>+${fmt(last.gain)} RP</span><span>39 rivals earned RP this run</span></p>
       ${rankList(rows,last.order)}
     </section>${actionBar(state.run?.phase === 'results' ? 'See run results' : 'Back to tournament','continue-ranks')}`;
   }
@@ -38932,9 +38933,8 @@ function renderWorldCupQualification() {
   function tournamentRanks(run) {
     const rows = leaderboard(state.rank,run.club,Date.now());
     const position = rows.findIndex(row => row.user) + 1;
-    const gainers = rows.filter(row => !row.user && row.roundGain).length;
     return `<details class="fd-card fd-round-ranks"><summary><strong>Leaderboard · #${position}</strong>
-      ${gainers ? `<span>${gainers} rivals gained RP last match</span>` : ''}</summary>${rankList(rows)}</details>`;
+      <span>Updates after your run</span></summary>${rankList(rows)}</details>`;
   }
   function home() {
     const {rank,club,history,run} = state;
@@ -39413,19 +39413,14 @@ function renderWorldCupQualification() {
     cancelAnimationFrame(matchFrame);
     const done = await transaction((value,now) => {
       if (token !== tokenFor(value)) return false;
-      const before = leaderboard(value.rank,value.run.club,now);
       value.run.tournament.division ??= value.rank.division;
       settle(value,now);
-      const after = leaderboard(value.rank,value.run.club,now);
-      value.rank.lastMatch = {before:before.findIndex(row => row.user)+1,
-        after:after.findIndex(row => row.user)+1, gain:value.rank.roundGain || 0,
-        order:before.map(row => row.name)};
     });
     if (active) {
       displayToken = null;
       matchOffset = 0;
-      if (done) go('match-ranks','#fd-match-rank-title');
-      else render();
+      if (done && state.run?.phase === 'results') go('match-ranks','#fd-match-rank-title');
+      else render({focus:done ? '.fd-action .fd-main' : undefined});
     }
   }
   function preloadLogos() {
