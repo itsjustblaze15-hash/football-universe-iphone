@@ -1,0 +1,29 @@
+name: Prepare FUS Draft end-of-run reveal
+on:
+  push:
+    branches: [codex/fus-draft-run-reveal-stage]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9a050be715d6c6fdf0f0ab03c1afd9e23bc74dd3
+      - name: Verify and assemble approved iPhone SG update
+        shell: bash
+        run: |
+          base64 -d <<'PATCH' | gzip -dc > "$RUNNER_TEMP/fus.patch"
+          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
+          PATCH
+          test "$(git hash-object index.html)" = 'd60a1366d63cd67382fde7d8b92c426386a9133e'
+          git apply --check "$RUNNER_TEMP/fus.patch"
+          git apply --index "$RUNNER_TEMP/fus.patch"
+          test "$(git hash-object index.html)" = 'a21a0d49b6087f3b1cf6849e3ead2a20f89b6de6'
+          test "$(git hash-object fus-release.json)" = '986a4fb00cf49f8925a0ce9664097d784cc9736d'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Show Draft RP and rank movement once after each run'
+          git push origin HEAD:refs/heads/codex/fus-draft-run-reveal-ready
