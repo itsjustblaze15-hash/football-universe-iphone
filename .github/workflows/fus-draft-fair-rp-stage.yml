@@ -1,0 +1,27 @@
+name: Prepare fair FUS Draft RP release
+on:
+  push:
+    branches: [codex/fus-draft-fair-rp-stage]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 31562ecf680b5419a1debf60178927897e37bf07
+      - name: Apply and verify approved release patch
+        shell: bash
+        run: |
+          base64 -d <<'PATCH' | gzip -dc > "$RUNNER_TEMP/fus.patch"
+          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
+          PATCH
+          git apply --check "$RUNNER_TEMP/fus.patch"
+          git apply --index "$RUNNER_TEMP/fus.patch"
+          test "$(git hash-object index.html)" = '2fb2b45e070800a964ec230ea23fabbf7d425aba'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Use the same FUS Draft RP rules for player and rivals'
+          git push origin HEAD:refs/heads/codex/fus-draft-fair-rp-ready
