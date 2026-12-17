@@ -38211,7 +38211,7 @@ function renderWorldCupQualification() {
     bootFootballUniverse();
 
     function setupPhoneUpdate() {
-      const build = "97b3cc56baff6e7e";
+      const build = "ef13c94e315fc04b";
       const button = $("fusCheckUpdate");
       const status = $("fusUpdateStatus");
       const newest = "You’re on the newest version.";
@@ -38338,7 +38338,6 @@ function renderWorldCupQualification() {
   const FORMS = ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '3-4-3', '4-1-2-1-2', '5-3-2'];
   const STAGES = ['Group stage', 'Round of 16', 'Quarterfinals', 'Semifinals', 'Final', 'Champion'];
   const REWARDS = [100, 235, 380, 560, 760, 1050];
-  const RIVAL_ROTATION = 3;
   const NAMES = [
     'AlexPress', 'MiloFC', 'AriUnited', 'NicoNo9', 'RafaSkills', 'Theo_7', 'CamPlays', 'SamiXI',
     'Dani90', 'Joao10', 'LukaLeft', 'MaxVolley', 'ElioClutch', 'MarcoGK', 'JulesCF', 'VicOneTouch',
@@ -38439,30 +38438,58 @@ function renderWorldCupQualification() {
     return true;
   }
 
-  function leaderboard(rank, club, now) {
-    const random = rng(rank.seed);
-    const activity = rng(rank.seed ^ 0x1a7b9c5f);
-    const rotation = shuffle(NAMES.map((_,index) => index % RIVAL_ROTATION),activity);
-    const rounds = rank.rounds ?? 0;
-    const progress = clamp((now - rank.start) / WEEK, 0, 1);
-    const users = NAMES.map((name, index) => {
-      const rate = (160 + 1140 * random() ** 1.4) * (1 + rank.division * .043);
-      const tempo = .78 + random() * .6;
-      const crest = (index + Math.floor(random() * clubs.length)) % clubs.length;
-      const games = 2 + Math.floor(random() * 7);
-      let points = 0;
-      for (let j = 0; j < games; j++) {
-        const when = clamp((j + random()) / games * tempo, .006, .996);
-        const reward = (.65 + random() * .7) * rate / games;
-        if (progress >= when) points += Math.round(reward);
+  function runRP(stage, wins, draws) {
+    return REWARDS[stage] + 22 * wins + 8 * draws;
+  }
+
+  // Rivals play deterministic cups, banking RP at the end of each run just like you.
+  // Rank points never influence their results or activity.
+  function rivalCup(random, strength) {
+    let wins = 0, draws = 0, games = 4, stage = 0;
+    for (let match = 0; match < 4; match++) {
+      const result = random();
+      if (result < strength) wins++;
+      else if (result < strength + .22) draws++;
+    }
+    const groupPoints = 3 * wins + draws;
+    if (groupPoints >= 7 || (groupPoints >= 5 && random() < .5)) {
+      for (let round = 1; round <= 4; round++) {
+        games++;
+        stage = round;
+        if (random() >= strength * .75 + .16) break;
+        wins++;
+        if (round === 4) stage = 5;
       }
-      const slot = rotation[index];
-      const perRound = Math.round((16 + 28 * activity()) * (1 + rank.division * .035));
-      const appearances = Math.floor((rounds + RIVAL_ROTATION - 1 - slot) / RIVAL_ROTATION);
-      const roundGain = rounds > 0 && (rounds - 1) % RIVAL_ROTATION === slot ? perRound : 0;
-      return {name, club:crest, points:points + appearances * perRound, roundGain};
+    }
+    return {stage, games, wins, draws, earned:runRP(stage, wins, draws)};
+  }
+
+  function rivalStandings(rank, now) {
+    const progress = clamp((now - rank.start) / WEEK, 0, 1);
+    const rounds = Math.max(0, rank.rounds || 0);
+    return NAMES.map((name, index) => {
+      const random = rng(rank.seed ^ Math.imul(index + 1, 0x9E3779B1));
+      const crest = (index + Math.floor(random() * clubs.length)) % clubs.length;
+      const pace = .76 + random() * .52;
+      const offset = random();
+      const schedule = 6 + 16 * random();
+      const strength = clamp(.24 + random() * .42 + rank.division * .005, .24, .73);
+      const budget = count => Math.min(2048, Math.floor(Math.max(progress * schedule, count * pace) + offset));
+      let matches = 0, points = 0, roundGain = 0;
+      const previous = budget(Math.max(0, rounds - 1)), current = budget(rounds);
+      while (matches + 4 <= current) {
+        const result = rivalCup(random, strength);
+        matches += result.games;
+        if (matches > current) break;
+        points += result.earned;
+        if (matches > previous) roundGain += result.earned;
+      }
+      return {name, club:crest, points, roundGain};
     });
-    return users.concat({name:'You', club, points:rank.points, user:true})
+  }
+
+  function leaderboard(rank, club, now) {
+    return rivalStandings(rank, now).concat({name:'You', club, points:rank.points, user:true})
       .sort((a,b) => b.points - a.points || Number(!!a.user) - Number(!!b.user) || a.name.localeCompare(b.name));
   }
   const rankOf = (rank, club, now) => leaderboard(rank, club, now).findIndex(row => row.user) + 1;
@@ -38707,7 +38734,7 @@ function renderWorldCupQualification() {
     const wins = games.filter(m => m.winner === run.club).length;
     const draws = games.filter(m => m.winner === null).length;
     const before = rankOf(state.rank, run.club, now);
-    const earned = REWARDS[stage] + 22*wins + 8*draws;
+    const earned = runRP(stage, wins, draws);
     state.rank.points += earned;
     run.reward = {stage, earned, before, after:rankOf(state.rank,run.club,now),
       division:state.rank.division, points:state.rank.points, wins, draws, games:games.length};
@@ -38829,7 +38856,7 @@ function renderWorldCupQualification() {
   function rankList(rows) {
     return `<ol class="fd-ranks" tabindex="0" aria-label="Ranked leaderboard">${rows.map((row,index) => {
       const zone = index < 10 ? 'up' : index < 20 ? 'hold' : 'down';
-      const gain = row.roundGain ? `<small class="fd-rival-gain" aria-label="Gained ${fmt(row.roundGain)} RP last round">+${fmt(row.roundGain)}</small>` : '';
+      const gain = row.roundGain ? `<small class="fd-rival-gain" aria-label="Banked ${fmt(row.roundGain)} RP from a completed Draft run">+${fmt(row.roundGain)}</small>` : '';
       return `<li class="fd-rank-row fd-zone-${zone} ${row.user ? 'fd-you' : ''}" ${row.user ? 'aria-current="true"' : ''}>
         <span>${index+1}</span>${crest(row.club,'fd-crest-tiny')}<strong>${clean(row.name)}</strong><b>${gain}${fmt(row.points)}</b></li>`;
     }).join('')}</ol>`;
@@ -38839,7 +38866,7 @@ function renderWorldCupQualification() {
     const position = rows.findIndex(row => row.user) + 1;
     const gainers = rows.filter(row => row.roundGain).length;
     return `<details class="fd-card fd-round-ranks"><summary><strong>Leaderboard · #${position}</strong>
-      ${gainers ? `<span>${gainers} rivals gained RP</span>` : ''}</summary>${rankList(rows)}</details>`;
+      ${gainers ? `<span>${gainers} rivals banked run RP</span>` : ''}</summary>${rankList(rows)}</details>`;
   }
   function home() {
     const {rank,club,history,run} = state;
@@ -38858,7 +38885,7 @@ function renderWorldCupQualification() {
         ${history.length ? `<section class="fd-card fd-record"><div><span>Best finish</span><b>${STAGES[best]}</b></div><div><span>Titles</span><b>${history.filter(row => row.reward.stage === 5).length}</b></div>${button('History','history')}</section>` : ''}
         ${recent ? `<div class="fd-recent">Last run · ${STAGES[recent.reward.stage]} <b>+${fmt(recent.reward.earned)} RP</b></div>` : ''}
       </div>
-      <section class="fd-card fd-board">${sectionHeader('Leaderboard', '40 participants')}
+      <section class="fd-card fd-board">${sectionHeader('Leaderboard', 'You + 39 simulated rivals')}
         <div class="fd-board-key"><span>↑ Top 10</span><span>11–20 Stay</span><span>↓ 21–40</span></div>
         ${rankList(rows)}
         ${button('Find my position','me',{className:'fd-find'})}
